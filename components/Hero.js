@@ -1,13 +1,10 @@
-import Image from "next/image";
 
 export default function Hero() {
   return (
     <div className="hero">
-      <Image
+      <img
         src="/images/tong-the.jpg"
         alt="Diamond House Resort Mũi Né"
-        fill
-        priority
         className="hero-image"
       />
 
