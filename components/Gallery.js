@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 const images = [
   {
@@ -46,11 +45,9 @@ export default function Gallery() {
               className={`g-tile ${image.className || ""}`}
               key={image.src}
             >
-              <Image
+              <img
                 src={image.src}
                 alt={image.caption}
-                fill
-                sizes="(max-width: 720px) 100vw, 50vw"
                 className="gallery-image"
               />
 
