@@ -2,24 +2,24 @@ import Image from "next/image";
 
 const images = [
   {
-    src: "/images/Cảnh.jpg",
+    src: "/images/canh.jpg",
     caption: "Diamond House",
     className: "gallery-featured",
   },
   {
-    src: "/images/Hồ bơi 1.jpg",
+    src: "/images/ho-boi-1.jpg",
     caption: "hoàng hôn",
   },
   {
-    src: "/images/Hình trong phòng.jpg",
+    src: "/images/hinh-trong-phong.jpg",
     caption: "Không gian ",
   },
   {
-    src: "/images/Hồ bơi 2.jpg",
+    src: "/images/ho-boi-2.jpg",
     caption: "Yên bình",
   },
   {
-    src: "/images/Bình minh.jpg",
+    src: "/images/binh-minh.jpg",
     caption: "Khoảnh khắc",
   },
 ];

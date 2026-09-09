@@ -4,7 +4,7 @@ export default function Hero() {
   return (
     <div className="hero">
       <Image
-        src="/images/Tổng thể.jpg"
+        src="/images/tong-the.jpg"
         alt="Diamond House Resort Mũi Né"
         fill
         priority
