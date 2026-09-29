@@ -345,3 +345,99 @@ footer{
   border-top:1px solid var(--hair); font-size:12px; color:var(--stone);
 }
 @media(max-width:720px){ footer{flex-direction:column; gap:12px; padding:32px 24px; text-align:center;} }
+
+
+/* ---------- ROOM CARDS (thay cho .room-list/.room-row cũ) ---------- */
+.room-grid{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:28px;
+}
+@media(max-width:860px){ .room-grid{grid-template-columns:1fr;} }
+
+.room-card{
+  border:1px solid var(--hair);
+  transition:border-color .35s ease, transform .35s ease;
+  cursor:pointer;
+}
+.room-card:hover{border-color:rgba(184,147,95,0.4); transform:translateY(-4px);}
+
+.room-card-img{position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--panel);}
+.room-card-img img{width:100%; height:100%; object-fit:cover; transition:transform 6s ease;}
+.room-card:hover .room-card-img img{transform:scale(1.06);}
+.room-card-img::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(15,13,10,0) 50%, rgba(15,13,10,0.7) 100%);
+}
+.room-card-index{
+  position:absolute; top:16px; left:16px; z-index:2;
+  font-family:'Cormorant Garamond',serif; font-size:14px; color:var(--cream);
+  border:1px solid rgba(237,232,220,0.4); border-radius:50%;
+  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  background:rgba(15,13,10,0.35); backdrop-filter:blur(2px);
+}
+.room-photo-count{
+  position:absolute; bottom:14px; left:16px; z-index:2;
+  font-size:12px; color:var(--cream); letter-spacing:0.02em;
+  display:flex; align-items:center; gap:6px;
+  background:rgba(15,13,10,0.45); backdrop-filter:blur(2px);
+  padding:6px 12px; border-radius:20px; border:1px solid rgba(237,232,220,0.2);
+}
+.room-photo-count svg{width:13px; height:13px; opacity:0.85;}
+
+.room-card-body{padding:24px 26px 28px;}
+.room-card-top{display:flex; justify-content:space-between; align-items:center; gap:16px;}
+.room-name{font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--cream);}
+.room-desc{font-size:13px; color:var(--cream-dim); margin-top:10px; line-height:1.65;}
+.room-price{font-size:14px; color:var(--bronze); margin-top:18px;}
+.room-arrow{
+  flex:0 0 auto; width:38px; height:38px; border:1px solid var(--hair); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--cream-dim);
+  transition:border-color .3s, color .3s;
+}
+.room-card:hover .room-arrow{border-color:var(--bronze); color:var(--bronze);}
+
+/* ---------- LIGHTBOX GALLERY ---------- */
+.lightbox-overlay{
+  position:fixed; inset:0; z-index:100;
+  background:rgba(8,7,5,0.92);
+  backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+.lightbox-box{width:100%; max-width:920px;}
+.lightbox-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px; gap:16px;}
+.lightbox-title{font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--cream);}
+.lightbox-count{font-size:13px; color:var(--cream-dim); white-space:nowrap;}
+.lightbox-close{
+  position:absolute; top:24px; right:24px;
+  width:42px; height:42px; border-radius:50%; border:1px solid var(--hair);
+  color:var(--cream); background:transparent; font-size:18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:border-color .3s, color .3s;
+}
+.lightbox-close:hover{border-color:var(--bronze); color:var(--bronze);}
+
+.lightbox-stage{
+  position:relative; aspect-ratio:16/10; background:var(--panel);
+  overflow:hidden; border:1px solid var(--hair);
+}
+.lightbox-img{width:100%; height:100%; object-fit:cover;}
+
+.lightbox-nav{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:2;
+  width:44px; height:44px; border-radius:50%;
+  background:rgba(15,13,10,0.5); border:1px solid rgba(237,232,220,0.25);
+  color:var(--cream); font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .3s, border-color .3s;
+}
+.lightbox-nav:hover{background:rgba(184,147,95,0.35); border-color:var(--bronze);}
+.lightbox-prev{left:16px;}
+.lightbox-next{right:16px;}
+
+.lightbox-thumbs{display:flex; gap:10px; margin-top:14px; overflow-x:auto; padding-bottom:4px;}
+.lightbox-thumb{
+  flex:0 0 auto; width:74px; height:56px; overflow:hidden; cursor:pointer;
+  border:1px solid var(--hair); opacity:0.55; transition:opacity .3s, border-color .3s;
+}
+.lightbox-thumb img{width:100%; height:100%; object-fit:cover;}
+.lightbox-thumb.active{opacity:1; border-color:var(--bronze);}
