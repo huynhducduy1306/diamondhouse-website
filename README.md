@@ -27,7 +27,20 @@ components/
   Gallery.js      — thư viện ảnh (đang là placeholder màu, xem hướng dẫn trong file)
   Contact.js      — thông tin liên hệ (sửa địa chỉ, số điện thoại, email)
   Footer.js       — chân trang
+  DiningTeaser.js — khối "Ẩm thực" trên trang chủ, dẫn sang /am-thuc
+  dining/         — trang Ẩm thực (BBQ & Lẩu Tứ Xuyên)
+    data.js       — TOÀN BỘ nội dung: giờ mở cửa, món, nước lẩu, cấp cay, ảnh
+    DiningHero.js, Outlets.js, PotBuilder.js, MenuTabs.js, Notes.js, Reservation.js
+app/am-thuc/page.js — route /am-thuc
 ```
+
+## Trang Ẩm thực (/am-thuc)
+
+- Sửa món, giờ phục vụ, nước lẩu… trong `components/dining/data.js`.
+- Ảnh nhà hàng: điền `image: "/images/ten-anh.jpg"` cho từng nhà hàng trong
+  `outlets`; để `null` thì hiện khối màu thay thế.
+- Form đặt bàn chưa có backend: soạn nội dung rồi gửi qua Zalo (sao chép +
+  mở Zalo) hoặc email. Khi có Web Vận hành, nối form vào API đặt bàn.
 
 ## Thay ảnh thật
 
