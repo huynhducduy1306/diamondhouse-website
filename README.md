@@ -2,6 +2,8 @@
 
 Trang chủ khách sạn Diamond House, dựng bằng Next.js (App Router).
 
+Thư mục `ops/` là **Web Vận hành** nhà hàng (app riêng, chạy độc lập) — xem `ops/README.md`.
+
 ## Chạy thử trên máy
 
 ```bash
