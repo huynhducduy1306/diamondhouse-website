@@ -190,3 +190,7 @@ tr.low td{color:var(--warn)} tr.zero td{color:var(--late)}
 @media(max-width:600px){.top .sp{display:none}.offline{position:static}}
 .qr .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .tk.held .btn.ok{background:var(--panel);color:var(--dim)}
+.otag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:4px;vertical-align:2px;color:#fff;background:var(--idle)}
+.otag.bbq{background:var(--bbq)} .otag.lau{background:var(--lau)} .otag.drink{background:var(--info)}
+.kitems li.hold{opacity:.55}
+.kds>.tk{align-self:start}

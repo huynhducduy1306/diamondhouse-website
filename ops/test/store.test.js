@@ -21,7 +21,7 @@ test("luồng chuẩn: mở bàn → khách gửi → xác nhận → bếp xong
   assert.equal(bia.status, "READY", "nước đóng chai không qua trạm");
   assert.equal(st._state.printJobs.at(-1).type, "ORDER");
 
-  st.markReady("k_bbq", bo.id);
+  st.markReady("k_bep", bo.id);
   assert.deepEqual(st.stockOf("bo_bachi"), { allocated: 8000, deducted: 400, reserved: 0, waste: 0, available: 7600 });
   assert.equal(st._state.printJobs.at(-1).type, "READY");
 
@@ -62,11 +62,11 @@ test("hai waiter xác nhận phần cuối: chỉ một người được, món 
 test("waiter bỏ bớt món đã hết rồi xác nhận phần còn lại", () => {
   const st = fresh();
   st.openTable("w_lan", "L01");
-  st.setSoldOut("k_lau", "lau_heo", true);
+  st.setSoldOut("k_bep", "lau_heo", true);
   // Khách gửi trước khi trạm báo hết → gửi được; xác nhận sẽ bị chặn.
-  st.setSoldOut("k_lau", "lau_heo", false);
+  st.setSoldOut("k_bep", "lau_heo", false);
   const r = st.submitRequest("L01", { clientKey: key(), lines: [{ menuId: "lau_bo", qty: 1 }, { menuId: "lau_heo", qty: 1 }] }).request;
-  st.setSoldOut("k_lau", "lau_heo", true);
+  st.setSoldOut("k_bep", "lau_heo", true);
   assert.throws(() => st.confirmRequest("w_lan", r.id), { code: "SOLD_OUT" });
   st.confirmRequest("w_lan", r.id, { drop: [1] });
   assert.equal(r.status, "CONFIRMED");
@@ -74,16 +74,17 @@ test("waiter bỏ bớt món đã hết rồi xác nhận phần còn lại", ()
   assert.equal(st._state.items.length, 1);
 });
 
-test("waiter chỉ thao tác trong khu của mình; trạm chỉ thấy món của trạm", () => {
+test("waiter phục vụ cả hai khu; một Bếp làm cả món ăn và nước pha chế", () => {
   const st = fresh();
-  assert.throws(() => st.openTable("w_minh", "L01"), { code: "FORBIDDEN" });
+  st.openTable("w_minh", "L01");
+  st.openTable("w_lan", "B02");
+  assert.equal(st.staffView("w_lan").tables.length, 12);
   st.openTable("w_minh", "B01");
   const r = st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "bbq_ga", qty: 1 }, { menuId: "dr_tradao", qty: 1 }] }).request;
   st.confirmRequest("w_minh", r.id);
   const ga = st._state.items.find((i) => i.menuId === "bbq_ga");
-  assert.throws(() => st.markReady("k_bar", ga.id), { code: "FORBIDDEN" });
-  assert.deepEqual(st.staffView("k_bar").items.map((i) => i.menuId), ["dr_tradao"]);
-  assert.equal(st.staffView("w_lan").tables.every((t) => t.zone === "L1"), true);
+  assert.throws(() => st.markReady("w_minh", ga.id), { code: "FORBIDDEN" }, "waiter không bấm Xong thay bếp");
+  assert.deepEqual(st.staffView("k_bep").items.map((i) => i.menuId), ["bbq_ga", "dr_tradao"]);
 });
 
 test("lẩu: bàn nướng không gọi được lẩu; đồ nhúng chờ nồi tới khi nồi xong", () => {
@@ -98,12 +99,12 @@ test("lẩu: bàn nướng không gọi được lẩu; đồ nhúng chờ nồi
   assert.equal(st.stockOf("cot_cay").reserved, 1500);
   assert.equal(st.stockOf("cot_nam").reserved, 1500);
 
-  const view = () => st.staffView("k_lau").items;
+  const view = () => st.staffView("k_bep").items;
   const potItem = view().find((i) => i.menuId === "pot");
   assert.equal(potItem.note, "Cay cấp 3/5");
   assert.equal(potItem.price, 129000);
   assert.equal(view().find((i) => i.menuId === "lau_bo").held, true);
-  st.markReady("k_lau", potItem.id);
+  st.markReady("k_bep", potItem.id);
   assert.equal(view().find((i) => i.menuId === "lau_bo").held, false);
 });
 
@@ -116,15 +117,15 @@ test("hủy món: chưa làm trả giữ chỗ, đã làm ghi hao hụt, sau Xon
 
   assert.throws(() => st.cancelItem("w_minh", ga.id, ""), { code: "INVALID" });
   st.cancelItem("w_minh", ga.id, "Khách đổi ý");
-  assert.throws(() => st.markReady("k_bbq", ga.id), { code: "STATE" });
-  st.resolveCancel("k_bbq", ga.id, false);
+  assert.throws(() => st.markReady("k_bep", ga.id), { code: "STATE" });
+  st.resolveCancel("k_bep", ga.id, false);
   assert.deepEqual(st.stockOf("ga"), { allocated: 4000, deducted: 0, reserved: 0, waste: 0, available: 4000 });
 
   st.cancelItem("w_minh", muc.id, "Ra nhầm");
-  st.resolveCancel("k_bbq", muc.id, true);
+  st.resolveCancel("k_bep", muc.id, true);
   assert.deepEqual(st.stockOf("muc"), { allocated: 3000, deducted: 0, reserved: 0, waste: 300, available: 2700 });
 
-  st.markReady("k_bbq", tom.id);
+  st.markReady("k_bep", tom.id);
   st.cancelItem("w_minh", tom.id, "Khách chê");
   assert.deepEqual(st.stockOf("tom"), { allocated: 60, deducted: 0, reserved: 0, waste: 6, available: 54 });
 });
@@ -137,7 +138,7 @@ test("thanh toán: chặn khi còn món chưa mang, ghi phòng cần số phòng
   st.requestPayment("w_minh", "B03");
   assert.throws(() => st.pay("w_minh", "B03", { method: "cash" }), { code: "STATE" });
   const ga = st._state.items[0];
-  st.markReady("k_bbq", ga.id);
+  st.markReady("k_bep", ga.id);
   st.markServed("w_minh", ga.id);
   assert.throws(() => st.pay("w_minh", "B03", { method: "room" }), { code: "INVALID" });
   const bill = st.pay("w_minh", "B03", { method: "room", room: "204" });

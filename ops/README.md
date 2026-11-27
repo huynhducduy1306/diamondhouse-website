@@ -16,10 +16,10 @@ Mở http://localhost:3001 → chọn người dùng.
 
 Thử đủ luồng (mở mỗi vai một cửa sổ / thiết bị):
 
-1. **Lan** (waiter khu Lẩu) → bấm bàn **L01** → **Mở bàn**.
+1. **Lan** (waiter) → bấm bàn **L01** → **Mở bàn**.
 2. Mở **http://localhost:3001/qr/L01** (vai khách) → chọn nồi, nước lẩu, cấp cay → thêm thịt, đồ uống → **Gửi**.
 3. Màn waiter hiện yêu cầu ngay → **Xác nhận** (bỏ tick món nào không nhận).
-4. **Bếp lẩu** → phiếu nồi ở *Trạm nước lẩu*, phiếu thịt ở *Trạm cắt lát* (xám, "chờ nồi") → **Xong** nồi → phiếu thịt mở → **Xong**.
+4. **Bếp** → một phiếu L01 gồm nồi, thịt (mờ, "chờ nồi") và bia không có vì bia waiter tự lấy → **Xong** nồi → thịt sáng lên → **Xong**.
 5. Waiter thấy "Mang ra L01" → **Đã mang tất cả**. Khách thấy món "Đã lên bàn".
 6. **Máy in** xem phiếu bàn và phiếu ra món. **Quản lý ca** → **Kho ngày** xem tồn.
 
@@ -32,10 +32,10 @@ Kiểm tra nghiệp vụ: `npm test`.
 
 | Phần | Nội dung |
 |---|---|
-| Bàn | AVAILABLE → SEATED → DINING → PAYMENT → CLEANING → AVAILABLE; waiter chỉ thấy bàn trong khu |
+| Bàn | AVAILABLE → SEATED → DINING → PAYMENT → CLEANING → AVAILABLE; waiter phục vụ cả khu BBQ và khu Lẩu |
 | QR khách | Menu theo loại bàn (bếp nướng / bếp từ), chọn nồi 3 bước, món hết tự mờ, theo dõi trạng thái từng món |
 | Waiter | Hàng đợi xác nhận (đổi màu theo 5 phút), bỏ bớt món, từ chối kèm lý do, món chờ mang, hủy món, thanh toán + Ghi phòng |
-| Bếp/Bar | Chia theo trạm: nước lẩu, cắt lát, BBQ, Bar; tổng chờ theo món; đồ nhúng chờ nồi; xử lý hủy "chưa làm / đã làm"; báo hết món |
+| Bếp | Một khu bếp chung làm cả món nướng, nồi lẩu, đồ nhúng và nước pha chế; phiếu theo bàn/đợt có nhãn BBQ/Lẩu/Nước; tổng chờ theo món; đồ nhúng chờ nồi; xử lý hủy "chưa làm / đã làm"; báo hết món. Muốn tách trạm (ví dụ Bar riêng) xem chú thích đầu `lib/seed.js` |
 | Kho ngày | Xác nhận = giữ chỗ, Xong = trừ thật; nước đóng chai trừ ngay; hao hụt khi hủy |
 | Kỹ thuật | Chống gửi trùng (mã yêu cầu từ điện thoại), xác nhận phần cuối chỉ một người được, realtime SSE + tải lại toàn bộ khi nối lại, báo "Mất kết nối – chưa lưu" |
 

@@ -250,6 +250,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
         qty: l.qty,
         price: linePrice(l),
         station: s.menu[l.menuId].station,
+        outlet: s.menu[l.menuId].outlet,
         status: direct ? "READY" : "CONFIRMED",
         confirmedAt: now(),
         readyAt: direct ? now() : null,
@@ -384,7 +385,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     const p = getStaff(staffId);
     const m = s.menu[menuId];
     if (!m) fail("NOT_FOUND", "Không có món này.");
-    needStation(p, m.station === "none" ? "bar" : m.station);
+    needStation(p, m.station === "none" ? "kitchen" : m.station);
     if (on) s.soldOut.add(menuId);
     else s.soldOut.delete(menuId);
     log(p, "menu.soldout", { menuId, on: !!on });

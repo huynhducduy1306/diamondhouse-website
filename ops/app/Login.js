@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const ROLE = { waiter: "Waiter", kitchen: "Trạm", manager: "Quản lý ca" };
+const ROLE = { waiter: "Waiter", kitchen: "Bếp", manager: "Quản lý ca" };
 const HOME = { waiter: "/waiter", kitchen: "/kitchen", manager: "/waiter" };
 
 export default function Login({ staff, tables }) {
