@@ -1,64 +1,43 @@
+"use client";
 
-const images = [
-  {
-    src: "/images/canh.jpg",
-    caption: "Diamond House",
-    className: "gallery-featured",
-  },
-  {
-    src: "/images/ho-boi-1.jpg",
-    caption: "hoàng hôn",
-  },
-  {
-    src: "/images/hinh-trong-phong.jpg",
-    caption: "Không gian ",
-  },
-  {
-    src: "/images/ho-boi-2.jpg",
-    caption: "Yên bình",
-  },
-  {
-    src: "/images/binh-minh.jpg",
-    caption: "Khoảnh khắc",
-  },
-];
+import { useState } from "react";
+import { gallery } from "../lib/data";
+import { Img } from "./ui";
+import Lightbox from "./Lightbox";
 
 export default function Gallery() {
+  const [idx, setIdx] = useState(null);
+
   return (
-    <section id="gallery">
-      <div className="section-inner">
-
-        <div className="intro-label">Hình ảnh</div>
-
-        <div className="gallery-heading">
-          <h2>
-            Những khoảnh khắc tại Diamond House.
-
-          </h2>
-
-
+    <section id="gallery" className="gallery">
+      <div className="wrap">
+        <div className="section-head reveal">
+          <div className="eyebrow">Hình ảnh</div>
+          <h2>Những khoảnh khắc tại Diamond House</h2>
+          <div className="rule" />
         </div>
-
-        <div className="gallery-grid">
-          {images.map((image) => (
-            <div
-              className={`g-tile ${image.className || ""}`}
-              key={image.src}
+        <div className="g-grid">
+          {gallery.map((g, i) => (
+            <button
+              key={g.src}
+              className={"g-item reveal " + (g.span || "")}
+              onClick={() => setIdx(i)}
+              aria-label={g.alt}
             >
-              <img
-                src={image.src}
-                alt={image.caption}
-                className="gallery-image"
-              />
-
-              <div className="g-caption">
-                {image.caption}
-              </div>
-            </div>
+              <Img name={g.src} alt={g.alt} sizes="(max-width: 700px) 50vw, 33vw" />
+            </button>
           ))}
         </div>
-
       </div>
+      {idx !== null && (
+        <Lightbox
+          title="Diamond House"
+          items={gallery}
+          index={idx}
+          setIndex={setIdx}
+          onClose={() => setIdx(null)}
+        />
+      )}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 # Diamond House — Next.js
 
-Trang chủ khách sạn Diamond House, dựng bằng Next.js (App Router).
+Trang chủ Diamond House Resort · Mũi Né, dựng bằng Next.js (App Router).
 
 ## Chạy thử trên máy
 
@@ -11,35 +11,40 @@ npm run dev
 
 Mở http://localhost:3000 để xem.
 
+## Sửa nội dung
+
+Hầu hết chữ, giá phòng, thông tin liên hệ và danh sách ảnh nằm trong **`lib/data.js`**.
+
 ## Cấu trúc dự án
 
 ```
 app/
-  layout.js       — layout gốc, load font
-  page.js         — trang chủ, ghép các component
-  globals.css     — toàn bộ style (biến màu, section...)
+  layout.js        — layout gốc, load font (Noto Serif Display + Be Vietnam Pro)
+  page.js          — trang chủ: hero, giới thiệu, tiện ích, ẩm thực, sự kiện, CTA, footer
+  globals.css      — toàn bộ style (biến màu ở đầu file)
 components/
-  Nav.js          — thanh điều hướng
-  Hero.js         — banner đầu trang
-  Intro.js        — giới thiệu khách sạn
-  Rooms.js        — danh sách phòng (sửa mảng `rooms` để đổi tên/giá)
-  Amenities.js    — tiện ích (sửa mảng `amenities`)
-  Gallery.js      — thư viện ảnh (đang là placeholder màu, xem hướng dẫn trong file)
-  Contact.js      — thông tin liên hệ (sửa địa chỉ, số điện thoại, email)
-  Footer.js       — chân trang
+  Nav.js           — thanh menu (trong suốt trên hero, đặc lại khi cuộn; menu điện thoại)
+  HeroVideo.js     — video giới thiệu làm nền phần mở đầu + nút bật âm thanh
+  Rooms.js         — danh sách phòng + album ảnh từng phòng
+  Gallery.js       — thư viện ảnh
+  Lightbox.js      — khung xem ảnh phóng to (dùng chung)
+  Reveal.js        — hiệu ứng hiện dần khi cuộn
+  ui.js            — ảnh responsive (Img) và bộ icon
+lib/
+  data.js          — nội dung website
+public/
+  images/v2/       — ảnh WebP: "<tên>.webp" (2200px) và "<tên>-sm.webp" (900px)
+  video/           — intro.mp4 (1080p), intro-sm.mp4 (720p, cho điện thoại), poster
 ```
 
-## Thay ảnh thật
+## Thêm / đổi ảnh
 
-Trong `components/Gallery.js` có hướng dẫn ngay trong comment: đặt ảnh vào
-`public/gallery/`, rồi dùng `next/image` để hiển thị thay cho khối màu.
+1. Xuất ảnh sang WebP thành 2 bản: `ten-anh.webp` (rộng ~2200px) và `ten-anh-sm.webp` (rộng ~900px).
+2. Đặt vào `public/images/v2/`.
+3. Dùng tên `ten-anh` trong `lib/data.js`.
 
-## Deploy lên Vercel
+Thư mục `Image/` (ảnh gốc từ Google Drive, ~7 GB) không được đưa lên git.
 
-1. Đẩy thư mục này lên một repo GitHub mới.
-2. Vào https://vercel.com, đăng nhập bằng GitHub, chọn "Import Project" và
-   trỏ tới repo vừa tạo. Vercel tự nhận diện đây là dự án Next.js.
-3. Sau khi deploy xong, vào **Project Settings → Domains**, thêm
-   `diamondhouse.info`. Vercel sẽ hiện bản ghi DNS (A record hoặc CNAME)
-   cần cập nhật ở nơi bạn quản lý tên miền.
-4. Sau khi DNS trỏ đúng, Vercel tự cấp SSL (https) miễn phí.
+## Deploy
+
+Website chạy trên Render và tự deploy khi có commit mới trên nhánh `main` của GitHub.
