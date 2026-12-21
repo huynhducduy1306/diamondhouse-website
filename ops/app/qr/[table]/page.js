@@ -31,7 +31,8 @@ export default function QrMenu({ params }) {
     const has = (o) => data.menu.some((m) => m.outlet === o);
     return [
       has("lau") && { id: "lau", label: "Lẩu Tứ Xuyên" },
-      has("bbq") && { id: "bbq", label: "BBQ than hoa" },
+      has("bbq") && { id: "bbq", label: "BBQ nướng" },
+      has("side") && { id: "side", label: "Món thêm" },
       { id: "drink", label: "Đồ uống" },
     ].filter(Boolean);
   }, [data]);

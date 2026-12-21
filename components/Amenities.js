@@ -1,5 +1,5 @@
 const amenities = [
-  { num: "01", title: "Nhà hàng ", desc: "Thực đơn theo mùa, nguyên liệu địa phương, phục vụ từ 7:00 đến 22:00." },
+  { num: "01", title: "Nhà hàng ", desc: "Thực đơn theo mùa, nguyên liệu địa phương, BBQ và lẩu Tứ Xuyên, phục vụ từ 8:00 đến 22:00." },
   { num: "02", title: "Hồ bơi organic", desc: "Hồ bơi ngoài trời sử dụng hệ thống lọc tự nhiên." },
   { num: "03", title: "Xe đạp nội khu", desc: "Xe đạp dành cho khách dạo quanh khuôn viên và tận hưởng không gian xanh tại Diamond House" },
   { num: "04", title: "Wifi tốc độ cao", desc: "Phủ sóng toàn khu, phù hợp cho khách kết hợp công việc." },

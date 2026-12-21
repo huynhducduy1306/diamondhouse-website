@@ -13,7 +13,7 @@ const today = () => {
   return d.toISOString().slice(0, 10);
 };
 
-const outletLabel = { bbq: "BBQ than hoa", lau: "Lẩu Tứ Xuyên", undecided: "Chưa chọn, tư vấn giúp" };
+const outletLabel = { bbq: "BBQ nướng", lau: "Lẩu Tứ Xuyên", undecided: "Chưa chọn, tư vấn giúp" };
 
 export default function Reservation() {
   const [form, setForm] = useState({
@@ -121,7 +121,7 @@ export default function Reservation() {
             {field("name", "Tên người đặt", <input {...aria("name")} value={form.name} onChange={set("name")} autoComplete="name" />)}
             {field("phone", "Số điện thoại", <input {...aria("phone")} value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />)}
             {field("date", "Ngày", <input {...aria("date")} type="date" min={minDate} value={form.date} onChange={set("date")} />)}
-            {field("time", "Giờ đến", <input {...aria("time")} type="time" min="16:00" max="21:30" step="900" value={form.time} onChange={set("time")} />)}
+            {field("time", "Giờ đến", <input {...aria("time")} type="time" min={info.openTime} max={info.lastOrderTime} step="900" value={form.time} onChange={set("time")} />)}
             {field("pax", "Số khách", <input {...aria("pax")} type="number" min="1" max="60" value={form.pax} onChange={set("pax")} />, "Từ 12 khách nhà hàng sẽ chuẩn bị khu riêng.")}
             {field("room", "Số phòng (khách lưu trú)", <input {...aria("room")} value={form.room} onChange={set("room")} placeholder="Không bắt buộc" />)}
           </div>

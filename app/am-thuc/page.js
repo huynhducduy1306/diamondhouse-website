@@ -10,7 +10,7 @@ import Footer from "../../components/Footer";
 export const metadata = {
   title: "Ẩm thực · BBQ & Lẩu Tứ Xuyên — Diamond House",
   description:
-    "BBQ than hoa và lẩu Tứ Xuyên trong khuôn viên Diamond House Resort, Mũi Né. Xem thực đơn và đặt bàn.",
+    "BBQ nướng tại bàn và lẩu Tứ Xuyên trong khuôn viên Diamond House Resort, Mũi Né. Xem thực đơn và đặt bàn.",
 };
 
 export default function DiningPage() {

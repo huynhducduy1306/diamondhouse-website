@@ -18,7 +18,7 @@ export async function POST(req) {
       resolveCancel: () => st.resolveCancel(staffId, body.itemId, !!body.made),
       soldOut: () => st.setSoldOut(staffId, body.menuId, !!body.on),
       requestPayment: () => st.requestPayment(staffId, body.tableId),
-      pay: () => st.pay(staffId, body.tableId, { method: body.method, room: body.room }),
+      pay: () => st.pay(staffId, body.tableId, { method: body.method }),
       cleaned: () => st.markCleaned(staffId, body.tableId),
       printed: () => st.markPrinted(body.jobId),
     }[body.type];

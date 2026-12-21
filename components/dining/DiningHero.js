@@ -10,8 +10,8 @@ export default function DiningHero() {
           &amp; nồi đỏ.
         </h1>
         <p>
-          BBQ than hoa và lẩu Tứ Xuyên trong cùng một không gian. Chọn bếp
-          nướng hay nồi lẩu cho buổi tối của bạn ngay trong khuôn viên resort.
+          BBQ nướng tại bàn và lẩu Tứ Xuyên trong cùng một không gian, mở cửa
+          từ 8:00 đến 22:00 ngay trong khuôn viên resort.
         </p>
         <div className="dn-hero-actions">
           <a href="#dat-ban" className="hero-btn dn-btn-solid">Đặt bàn</a>

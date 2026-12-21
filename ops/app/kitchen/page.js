@@ -5,9 +5,9 @@ import TopBar from "../TopBar";
 import { useToast } from "../useToast";
 import { useStaffState, useNow, act, age, level } from "@/lib/client";
 
-const OUTLET = { bbq: "BBQ", lau: "Lẩu", drink: "Nước" };
+const OUTLET = { bbq: "BBQ", lau: "Lẩu", side: "Thêm", drink: "Nước" };
 // Trong một phiếu: nồi lẩu trước, rồi món nướng, đồ nhúng, nước.
-const rank = (i) => (i.menuId === "pot" ? 0 : i.outlet === "bbq" ? 1 : i.outlet === "lau" ? 2 : 3);
+const rank = (i) => (i.menuId === "pot" ? 0 : i.outlet === "bbq" ? 1 : i.outlet === "lau" ? 2 : i.outlet === "side" ? 3 : 4);
 
 function Ticket({ t, now, target, online, toast }) {
   const [busy, setBusy] = useState(false);

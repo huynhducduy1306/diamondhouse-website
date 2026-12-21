@@ -415,14 +415,14 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     bump();
   }
 
-  const METHODS = { cash: "Tiền mặt", card: "Thẻ", transfer: "Chuyển khoản", room: "Ghi phòng" };
-  function pay(staffId, tableId, { method, room }) {
+  // Theo phiếu: chỉ nhận tiền mặt và chuyển khoản, không ghi phòng.
+  const METHODS = { cash: "Tiền mặt", transfer: "Chuyển khoản" };
+  function pay(staffId, tableId, { method }) {
     const p = getStaff(staffId);
     const t = getTable(tableId);
     needZone(p, t);
     if (t.status !== "PAYMENT") fail("STATE", "Bàn chưa chuyển sang thanh toán.");
     if (!METHODS[method]) fail("INVALID", "Chọn hình thức thanh toán.");
-    if (method === "room" && !String(room || "").trim()) fail("INVALID", "Ghi phòng cần số phòng.");
     const pending = s.items.filter((i) => i.sessionId === t.sessionId && ["CONFIRMED", "READY"].includes(i.status));
     if (pending.length) fail("STATE", `Còn ${pending.length} món chưa mang ra. Mang hoặc hủy trước khi thu tiền.`);
     const { total } = billFor(t.sessionId);
@@ -432,8 +432,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       tableId: t.id,
       total,
       method,
-      room: method === "room" ? String(room).trim() : null,
-      status: method === "room" ? "ROOM_PENDING" : "PAID",
+      status: "PAID",
       at: now(),
       by: p.id,
     };
@@ -476,7 +475,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
 
   function menuView(stove) {
     return Object.values(s.menu)
-      .filter((m) => !stove || m.outlet === "drink" || (m.outlet === "lau") === (stove === "induction"))
+      .filter((m) => !stove || m.outlet === "drink" || m.outlet === "side" || (m.outlet === "lau") === (stove === "induction"))
       .map((m) => ({
         id: m.id,
         name: m.name,

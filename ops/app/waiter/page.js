@@ -106,7 +106,6 @@ function RequestCard({ r, target, now, disabled, onDone, toast }) {
 
 function TableSheet({ t, close, online, toast }) {
   const [method, setMethod] = useState("cash");
-  const [room, setRoom] = useState("");
   const [cancelId, setCancelId] = useState(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -235,21 +234,18 @@ function TableSheet({ t, close, online, toast }) {
               {[
                 ["cash", "Tiền mặt"],
                 ["transfer", "Chuyển khoản"],
-                ["card", "Thẻ"],
-                ["room", "Ghi phòng"],
               ].map(([k, v]) => (
                 <button key={k} className={method === k ? "on" : ""} onClick={() => setMethod(k)}>
                   {v}
                 </button>
               ))}
             </div>
-            {method === "room" && <input placeholder="Số phòng" value={room} onChange={(e) => setRoom(e.target.value)} aria-label="Số phòng" />}
             <button
               className="btn ok block"
-              disabled={dis || (method === "room" && !room.trim())}
-              onClick={() => run("pay", { tableId: t.id, method, room }, method === "room" ? "Đã ghi phòng, bill chờ thu khi checkout" : "Đã thu tiền", close)}
+              disabled={dis}
+              onClick={() => run("pay", { tableId: t.id, method }, "Đã thu tiền", close)}
             >
-              {method === "room" ? `Ghi phòng ${money(t.bill)}` : `Đã thu ${money(t.bill)}`}
+              {`Đã thu ${money(t.bill)}`}
             </button>
           </div>
         )}

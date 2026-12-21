@@ -4,7 +4,7 @@ import TopBar from "../TopBar";
 import { useStaffState, money } from "@/lib/client";
 
 const fmt = (n, unit) => (unit === "ml" ? `${(n / 1000).toLocaleString("vi-VN")} L` : unit === "g" ? `${(n / 1000).toLocaleString("vi-VN")} kg` : `${n} ${unit}`);
-const METHOD = { cash: "Tiền mặt", card: "Thẻ", transfer: "Chuyển khoản", room: "Ghi phòng" };
+const METHOD = { cash: "Tiền mặt", transfer: "Chuyển khoản" };
 
 export default function StockPage() {
   const { data, online } = useStaffState();
@@ -51,8 +51,8 @@ export default function StockPage() {
                     <tr key={b.id}>
                       <td>{b.tableId}</td>
                       <td>{new Date(b.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</td>
-                      <td>{METHOD[b.method]}{b.room ? ` · P.${b.room}` : ""}</td>
-                      <td>{b.status === "ROOM_PENDING" ? "Chờ thu khi checkout" : "Đã thu"}</td>
+                      <td>{METHOD[b.method]}</td>
+                      <td>Đã thu</td>
                       <td className="n">{money(b.total)}</td>
                     </tr>
                   ))}

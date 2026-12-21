@@ -28,13 +28,21 @@ rồi mở `http://<IP máy tính>:3001`.
 
 Kiểm tra nghiệp vụ: `npm test`.
 
+## Dữ liệu
+
+`lib/seed.js` lấy theo phiếu thu thập thông tin nhà hàng: 20 bàn nướng (B01–B20),
+20 bàn lẩu (L01–L20), menu và giá thật, thanh toán tiền mặt hoặc chuyển khoản.
+Còn là số tạm (phiếu chưa điền): giá nồi và các vị nước lẩu, khẩu phần món lẩu,
+số ghế mỗi bàn, lượng cấp phát kho mỗi ngày, công thức đồ uống pha chế.
+Sửa seed xong phải tắt và chạy lại server.
+
 ## Đã có
 
 | Phần | Nội dung |
 |---|---|
 | Bàn | AVAILABLE → SEATED → DINING → PAYMENT → CLEANING → AVAILABLE; waiter phục vụ cả khu BBQ và khu Lẩu |
 | QR khách | Menu theo loại bàn (bếp nướng / bếp từ), chọn nồi 3 bước, món hết tự mờ, theo dõi trạng thái từng món |
-| Waiter | Hàng đợi xác nhận (đổi màu theo 5 phút), bỏ bớt món, từ chối kèm lý do, món chờ mang, hủy món, thanh toán + Ghi phòng |
+| Waiter | Hàng đợi xác nhận (đổi màu theo 5 phút), bỏ bớt món, từ chối kèm lý do, món chờ mang, hủy món, thanh toán (tiền mặt hoặc chuyển khoản) |
 | Bếp | Một khu bếp chung làm cả món nướng, nồi lẩu, đồ nhúng và nước pha chế; phiếu theo bàn/đợt có nhãn BBQ/Lẩu/Nước; tổng chờ theo món; đồ nhúng chờ nồi; xử lý hủy "chưa làm / đã làm"; báo hết món. Muốn tách trạm (ví dụ Bar riêng) xem chú thích đầu `lib/seed.js` |
 | Kho ngày | Xác nhận = giữ chỗ, Xong = trừ thật; nước đóng chai trừ ngay; hao hụt khi hủy |
 | Kỹ thuật | Chống gửi trùng (mã yêu cầu từ điện thoại), xác nhận phần cuối chỉ một người được, realtime SSE + tải lại toàn bộ khi nối lại, báo "Mất kết nối – chưa lưu" |
