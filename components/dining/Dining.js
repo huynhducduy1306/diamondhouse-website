@@ -19,7 +19,7 @@ export default function Dining() {
         <section className={s.hero} id="dau-trang">
           <picture>
             <source media="(max-width: 760px)" srcSet="/images/dining/hero-sm.webp" />
-            <img className={s.heroImg} src="/images/dining/hero.webp" alt="" fetchPriority="high" />
+            <img className={s.heroImg} src="/images/v2/restaurant-house.webp" alt="" fetchPriority="high" />
           </picture>
           <div className={cx(s.wrap, s.heroInner)}>
             <div className={s.eyebrow}>Diamond House Resort · Mũi Né</div>
@@ -34,7 +34,6 @@ export default function Dining() {
               <a className={cx(s.btn, s.btnHot)} href="#thuc-don">Khám phá thực đơn</a>
               <a className={cx(s.btn, s.btnGhost)} href="#dat-ban">Đặt bàn trước</a>
             </div>
-            {illustrativePhotos && <span className={s.heroCaption}>Hình ảnh minh họa</span>}
           </div>
         </section>
 

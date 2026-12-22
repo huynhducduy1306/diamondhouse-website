@@ -59,7 +59,7 @@
 
 /* Hero */
 .hero { min-height: 650px; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; background: #201614; color: #fff; }
-.heroImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; z-index: -2; }
+.heroImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; z-index: -2; }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(90deg, #1e1512f5 0%, #1e1512d9 27%, #1e15126c 54%, #140c090f 90%), linear-gradient(0deg, #1c120c70, transparent 30%);
@@ -70,7 +70,6 @@
 .hero h1 em { display: block; color: #e4bd83; font-style: italic; }
 .hero p { font-size: 17px; line-height: 1.7; color: #e5d8c9; max-width: 460px; margin-bottom: 32px; }
 .heroActions { display: flex; flex-wrap: wrap; gap: 12px; }
-.heroCaption { position: absolute; right: 0; bottom: 20px; font-size: 12px; color: #d6c3ad; text-shadow: 0 1px 4px #000; }
 .infoStrip { background: #291d18; color: #f6e9d7; }
 .infoGrid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 24px 0; }
 .infoGrid > div { padding: 0 30px; border-left: 1px solid #ffffff26; }
@@ -165,11 +164,10 @@
   .navLinks a { font-size: 16px; padding: 13px 9px; border-bottom: 1px solid #ffffff17; }
   .hero { min-height: 620px; align-items: flex-end; }
   .heroImg { height: 68%; object-position: center top; }
-  .hero::after { background: linear-gradient(0deg, #201614 32%, #201614d9 48%, #20161433 80%); }
+  .hero::after { background: linear-gradient(0deg, #201614 36%, #201614e0 58%, #20161426 80%); }
   .heroInner { padding: 220px 0 58px; }
   .page h1 { font-size: clamp(46px, 14.5vw, 60px); margin: 13px 0 17px; }
   .hero p { font-size: 15px; margin-bottom: 23px; }
-  .heroCaption { bottom: 16px; }
   .infoGrid { grid-template-columns: 1fr; padding: 8px 0; }
   .infoGrid > div { padding: 11px 0; border-left: 0; }
   .infoGrid > div + div { border-top: 1px solid #ffffff26; }
