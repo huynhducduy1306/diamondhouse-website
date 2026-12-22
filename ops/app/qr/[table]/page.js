@@ -16,7 +16,7 @@ export default function QrMenu({ params }) {
   const [toast, toastNode] = useToast();
   const [tab, setTab] = useState(null);
   const [cart, setCart] = useState([]); // {key, menuId, qty, options, label, price}
-  const [pot, setPot] = useState({ pot: "twin", left: "spicy", right: "mushroom", spice: 2 });
+  const [pot, setPot] = useState({ pot: "broth", left: "spicy", right: "clear", spice: 2 });
   const [sending, setSending] = useState(false);
   const [showCart, setShowCart] = useState(false);
   const keyRef = useRef(newKey());
@@ -31,8 +31,9 @@ export default function QrMenu({ params }) {
     const has = (o) => data.menu.some((m) => m.outlet === o);
     return [
       has("lau") && { id: "lau", label: "Lẩu Tứ Xuyên" },
-      has("bbq") && { id: "bbq", label: "BBQ nướng" },
-      has("side") && { id: "side", label: "Món thêm" },
+      has("bbq") && { id: "bbq", label: "Set nướng" },
+      has("topping") && { id: "topping", label: "Topping" },
+      has("dish") && { id: "dish", label: "Món ăn" },
       { id: "drink", label: "Đồ uống" },
     ].filter(Boolean);
   }, [data]);
@@ -52,11 +53,13 @@ export default function QrMenu({ params }) {
     });
 
   const broth = (id) => data.broths.find((b) => b.id === id);
-  const spicy = broth(pot.left)?.spicy || (pot.pot === "twin" && broth(pot.right)?.spicy);
-  const potOut = broth(pot.left).out || (pot.pot === "twin" && broth(pot.right).out);
+  const twin = data.pots[pot.pot]?.sides === 2;
+  const spicy = broth(pot.left)?.spicy || (twin && broth(pot.right)?.spicy);
+  const potOut = broth(pot.left).out || (twin && broth(pot.right).out);
   const addPot = () => {
-    const o = { ...pot, right: pot.pot === "twin" ? pot.right : null, spice: spicy ? pot.spice : 0 };
-    const label = pot.pot === "twin" ? `Nồi uyên ương: ${broth(o.left).name} + ${broth(o.right).name}` : `Nồi một ngăn: ${broth(o.left).name}`;
+    const o = { ...pot, right: twin ? pot.right : null, spice: spicy ? pot.spice : 0 };
+    const name = data.pots[o.pot].name;
+    const label = twin ? `${name}: ${broth(o.left).name} + ${broth(o.right).name}` : `${name}: ${broth(o.left).name}`;
     const key = "pot:" + JSON.stringify(o);
     setCart((c) => {
       const i = c.findIndex((x) => x.key === key);
@@ -113,7 +116,7 @@ export default function QrMenu({ params }) {
 
       {cur === "lau" && (
         <section className="builder" aria-label="Chọn nồi lẩu">
-          <div className="lbl">Bước 1 · Nồi</div>
+          <div className="lbl">Bước 1 · Chọn</div>
           <div className="opts">
             {Object.entries(data.pots).map(([k, p]) => (
               <button key={k} className={pot.pot === k ? "on" : ""} onClick={() => setPot((s) => ({ ...s, pot: k }))}>
@@ -121,9 +124,10 @@ export default function QrMenu({ params }) {
               </button>
             ))}
           </div>
-          {(pot.pot === "twin" ? ["left", "right"] : ["left"]).map((side) => (
+          {data.pots[pot.pot]?.includes && <div className="muted small">Gồm nồi lẩu 2 ngăn, {data.pots[pot.pot].includes}</div>}
+          {(twin ? ["left", "right"] : ["left"]).map((side) => (
             <div key={side} style={{ display: "grid", gap: 8 }}>
-              <div className="lbl">Bước 2 · Nước lẩu{pot.pot === "twin" ? (side === "left" ? " ngăn trái" : " ngăn phải") : ""}</div>
+              <div className="lbl">Bước 2 · Nước lẩu{twin ? (side === "left" ? " ngăn trái" : " ngăn phải") : ""}</div>
               <div className="opts">
                 {data.broths.map((b) => (
                   <button key={b.id} disabled={b.out} className={pot[side] === b.id ? "on" : ""} onClick={() => setPot((s) => ({ ...s, [side]: b.id }))}>
@@ -148,7 +152,7 @@ export default function QrMenu({ params }) {
             </>
           )}
           <button className="btn block" disabled={!data.open || potOut} onClick={addPot}>
-            Thêm nồi vào giỏ
+            Thêm {data.pots[pot.pot].name.toLowerCase()} vào giỏ
           </button>
         </section>
       )}
@@ -159,6 +163,7 @@ export default function QrMenu({ params }) {
             <div>
               <div className="n">{m.name}</div>
               <div className="p">{m.out ? "Hết món" : `${money(m.price)} · ${m.unit}`}</div>
+              {m.desc && <div className="muted small">{m.desc}</div>}
             </div>
             {data.open && !m.out && (
               <div className="qty">

@@ -573,8 +573,8 @@ footer{
   color:var(--cream-dim); font:inherit; font-size:15px; cursor:pointer; white-space:nowrap; margin-bottom:-1px;
 }
 .dn-tab.on{color:var(--cream);}
-.dn-tab-bbq.on{border-bottom-color:var(--ember);}
-.dn-tab-lau.on{border-bottom-color:var(--chili);}
+.dn-tab-set.on{border-bottom-color:var(--chili);}
+.dn-tab-topping.on,.dn-tab-mon.on{border-bottom-color:var(--ember);}
 .dn-tab-drink.on{border-bottom-color:var(--bronze);}
 .dn-menu{display:grid; grid-template-columns:repeat(3,1fr); gap:48px;}
 @media(max-width:960px){ .dn-menu{grid-template-columns:1fr 1fr;} }

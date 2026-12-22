@@ -7,7 +7,7 @@ function PotArt({ left, right, twin }) {
   // Nồi nhìn từ trên xuống: một màu hoặc chia đôi kiểu uyên ương.
   return (
     <svg viewBox="0 0 200 200" className="dn-pot-art" role="img"
-      aria-label={twin ? `Nồi uyên ương: ${left.name} và ${right.name}` : `Nồi ${left.name}`}>
+      aria-label={twin ? `Nồi 2 ngăn: ${left.name} và ${right.name}` : `Nồi ${left.name}`}>
       <circle cx="100" cy="100" r="92" fill="#2A241D" />
       <circle cx="100" cy="100" r="80" fill="#14110D" />
       {twin ? (
@@ -45,9 +45,9 @@ function BrothPicker({ value, onChange, label }) {
 }
 
 export default function PotBuilder() {
-  const [pot, setPot] = useState("twin");
+  const [pot, setPot] = useState(pots[0].id);
   const [left, setLeft] = useState("spicy");
-  const [right, setRight] = useState("mushroom");
+  const [right, setRight] = useState(broths[1].id);
   const [spice, setSpice] = useState(3);
 
   const twin = pot === "twin";
@@ -61,14 +61,14 @@ export default function PotBuilder() {
         <div className="intro-label">Lẩu Tứ Xuyên</div>
         <h2 className="dn-h2">Chọn nồi lẩu của bạn.</h2>
         <p className="dn-lead">
-          Tại bàn, bạn chọn nồi qua mã QR theo đúng ba bước dưới đây. Thử trước
-          để biết mình muốn gì.
+          Nồi lẩu hai ngăn. Tại bàn, bạn chọn nước cho từng ngăn và cấp cay qua
+          mã QR, giống hệt dưới đây.
         </p>
 
         <div className="dn-builder">
           <div className="dn-steps">
-            <div className="dn-step">
-              <div className="dn-step-label">Bước 1 · Nồi</div>
+            {pots.length > 1 && <div className="dn-step">
+              <div className="dn-step-label">Chọn nồi</div>
               <div className="dn-pots" role="radiogroup" aria-label="Loại nồi">
                 {pots.map((p) => (
                   <button type="button" key={p.id} role="radio" aria-checked={pot === p.id}
@@ -80,10 +80,10 @@ export default function PotBuilder() {
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             <div className="dn-step">
-              <div className="dn-step-label">Bước 2 · Nước lẩu{twin ? " ngăn trái" : ""}</div>
+              <div className="dn-step-label">Bước 1 · Nước lẩu{twin ? " ngăn trái" : ""}</div>
               <BrothPicker value={left} onChange={setLeft} label="Nước lẩu ngăn trái" />
               {twin && (
                 <>
@@ -94,7 +94,7 @@ export default function PotBuilder() {
             </div>
 
             <div className="dn-step">
-              <div className="dn-step-label">Bước 3 · Cấp cay</div>
+              <div className="dn-step-label">Bước 2 · Cấp cay</div>
               {hasSpicy ? (
                 <div className="dn-spice" role="radiogroup" aria-label="Cấp cay">
                   {spiceLevels.map((s) => (
@@ -116,7 +116,7 @@ export default function PotBuilder() {
             <PotArt left={L} right={R} twin={twin} />
             <div className="dn-summary">
               <div className="dn-summary-title">
-                {twin ? `Uyên ương · ${L.name} + ${R.name}` : `Một ngăn · ${L.name}`}
+                {twin ? `2 ngăn · ${L.name} + ${R.name}` : `Một ngăn · ${L.name}`}
               </div>
               <div className="dn-muted">
                 {hasSpicy

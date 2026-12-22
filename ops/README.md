@@ -30,10 +30,16 @@ Kiểm tra nghiệp vụ: `npm test`.
 
 ## Dữ liệu
 
-`lib/seed.js` lấy theo phiếu thu thập thông tin nhà hàng: 20 bàn nướng (B01–B20),
-20 bàn lẩu (L01–L20), menu và giá thật, thanh toán tiền mặt hoặc chuyển khoản.
-Còn là số tạm (phiếu chưa điền): giá nồi và các vị nước lẩu, khẩu phần món lẩu,
-số ghế mỗi bàn, lượng cấp phát kho mỗi ngày, công thức đồ uống pha chế.
+`lib/seed.js` lấy theo menu chính thức (12/2026), file định lượng set nướng và
+phiếu thu thập thông tin: 20 bàn nướng (B01–B20), 20 bàn lẩu (L01–L20).
+
+- Bàn nướng: Set nướng 1, Set nướng 2 (trừ kho theo định lượng trong file Excel).
+- Bàn lẩu: Nước lẩu Tứ Xuyên 2 ngăn hoặc Set lẩu 2 người (chọn nước từng ngăn + cấp cay).
+- Mọi bàn: Topping (nướng hoặc nhúng), Món ăn, Đồ uống. Thanh toán tiền mặt hoặc chuyển khoản.
+
+Còn là số tạm: định lượng set lẩu (đang lấy khẩu phần gọi lẻ), ngăn không cay
+của nồi lẩu, số ghế mỗi bàn, lượng cấp phát kho mỗi ngày, định lượng món ăn
+bếp và đồ uống pha chế (chưa trừ kho).
 Sửa seed xong phải tắt và chạy lại server.
 
 ## Đã có

@@ -1,8 +1,8 @@
 // Toàn bộ nội dung trang Ẩm thực nằm ở file này — sửa tên món, giá, giờ mở
 // cửa... tại đây, không cần đụng vào giao diện.
 //
-// Nguồn: "Phiếu thu thập thông tin nhà hàng" do nhà hàng điền (12/2026).
-// Những chỗ phiếu chưa điền được đánh dấu "CHƯA CÓ TRONG PHIẾU".
+// Nguồn: menu chính thức (12/2026) và "Phiếu thu thập thông tin nhà hàng".
+// Những chỗ chưa xác nhận được đánh dấu "CHƯA XÁC NHẬN".
 //
 // Ảnh: mỗi nhà hàng có trường `image`. Để trống (null) thì trang hiện khối
 // màu thay thế. Muốn dùng ảnh thật: đặt ảnh vào public/images/ rồi điền
@@ -29,40 +29,36 @@ export const outlets = [
   {
     id: "bbq",
     name: "BBQ nướng tại bàn",
-    tagline: "Hải sản, bò Mỹ, heo và gà nướng ngay tại bàn.",
-    image: null,
+    tagline: "Set nướng cho 2 người hoặc gọi lẻ từng món nướng.",
+    image: "/images/am-thuc-bbq.jpg",
     highlights: [
-      "Bạch tuộc, mực, tôm, sò tươi",
-      "Bò Mỹ: ba chỉ, gù, thăn ngoại, bắp",
-      "Kèm rau, nấm, đậu hủ, viên thả nướng",
+      "Hai set nướng cho 2 người",
+      "Bò Mỹ, heo, gà, hải sản gọi lẻ theo đĩa",
+      "Kèm cơm chiên bò kim chi, salad, rau ăn kèm",
     ],
   },
   {
     id: "lau",
     name: "Lẩu Tứ Xuyên",
-    tagline: "Nồi cay tê kiểu Tứ Xuyên, chọn cấp cay theo ý bạn.",
-    image: null,
+    tagline: "Nồi hai ngăn: một ngăn cay tê Tứ Xuyên, một ngăn nước thanh.",
+    image: "/images/am-thuc-lau.jpg",
     highlights: [
-      "Nồi một ngăn hoặc uyên ương hai ngăn",
+      "Set lẩu cho 2 người",
       "Năm cấp cay, từ nhẹ đến đặc biệt",
-      "Hải sản, bò Mỹ, viên, rau và nấm nhúng lẩu",
+      "Bò Mỹ, hải sản, viên, rau và nấm nhúng lẩu",
     ],
   },
 ];
 
-// Các bước chọn nồi — giống luồng gọi món bằng QR tại bàn.
-// CHƯA CÓ TRONG PHIẾU: loại nồi, giá nồi và danh sách nước lẩu (mục 5.1, 5.2).
-// Danh sách dưới đây là tạm, cần thay khi nhà hàng gửi.
+// Nồi lẩu theo menu chính thức: Nước lẩu Tứ Xuyên 2 ngăn.
+// CHƯA XÁC NHẬN: ngăn thứ hai là nước gì (đang ghi "Nước thanh").
 export const pots = [
-  { id: "single", name: "Một ngăn", desc: "Một vị nước lẩu" },
-  { id: "twin", name: "Uyên ương", desc: "Hai ngăn, hai vị" },
+  { id: "twin", name: "Nồi 2 ngăn", desc: "Một nồi, hai vị" },
 ];
 
 export const broths = [
   { id: "spicy", name: "Cay Tứ Xuyên", desc: "Bơ bò, ớt khô, tiêu hoa", color: "#B3232C", spicy: true },
-  { id: "mushroom", name: "Nấm thanh", desc: "Nấm hầm, ngọt dịu", color: "#C9A86A", spicy: false },
-  { id: "tomato", name: "Cà chua", desc: "Chua nhẹ, hợp trẻ em", color: "#D9552E", spicy: false },
-  { id: "bone", name: "Xương hầm", desc: "Hầm xương nhiều giờ", color: "#E6D9BE", spicy: false },
+  { id: "clear", name: "Nước thanh", desc: "Ngọt dịu, không cay", color: "#E2C46A", spicy: false },
 ];
 
 // Cấp cay: theo phiếu mục 5.3.
@@ -74,86 +70,64 @@ export const spiceLevels = [
   { level: 5, name: "Đặc biệt" },
 ];
 
-// Thực đơn theo phiếu mục 4, 5.4, 6. Giá tính bằng đồng (đã gồm VAT).
-// unit để trống = phiếu ghi "Phần" hoặc chưa ghi khẩu phần.
-const it = (name, price, unit = "") => ({ name, price, unit });
+// Thực đơn theo menu chính thức (12/2026). Giá tính bằng đồng, đã gồm VAT.
+// desc: mô tả dưới tên món. unit: khẩu phần.
+const it = (name, price, unit = "", desc = "") => ({ name, price, unit, desc });
+
+export const menuTabs = [
+  { id: "set", label: "Set 2 người" },
+  { id: "topping", label: "Nướng & nhúng lẩu" },
+  { id: "mon", label: "Món ăn" },
+  { id: "drink", label: "Đồ uống" },
+];
 
 export const menu = {
-  bbq: [
-    { group: "Hải sản", items: [
-      it("Bạch tuộc", 100000, "180g / đĩa"),
-      it("Mực", 100000, "180g / đĩa"),
-      it("Tôm", 100000, "180g / đĩa"),
-      it("Sò nướng", 90000),
-      it("Bao tử cá basa", 45000, "130g / đĩa"),
+  set: [
+    { group: "Set nướng 2 người", items: [
+      it("Set nướng 1", 400000, "", "Cơm chiên bò kim chi, ba chỉ bò Mỹ cuộn nấm, gù bò Mỹ, ba chỉ heo, cánh gà, xúc xích, kim chi, rau ăn kèm, salad giấm"),
+      it("Set nướng 2", 500000, "", "Như set 1, thêm bạch tuộc và tôm"),
     ]},
-    { group: "Bò Mỹ", items: [
-      it("Ba chỉ bò Mỹ", 100000, "180g / đĩa"),
-      it("Gù bò Mỹ", 120000, "180g / đĩa"),
-      it("Thăn ngoại bò Mỹ", 140000, "180g / đĩa"),
-      it("Bắp bò Mỹ", 80000, "120g / đĩa"),
-      it("Bò cuộn nấm kim châm", 100000, "180g / đĩa"),
-      it("Lá sách bò", 80000, "130g / đĩa"),
-    ]},
-    { group: "Heo & gà", items: [
-      it("Ba rọi heo", 80000, "180g / đĩa"),
-      it("Nạc nọng heo", 90000, "180g / đĩa"),
-      it("Cánh gà", 60000, "200g / đĩa"),
-    ]},
-    { group: "Viên & đậu hủ", items: [
-      it("Đậu hủ phô mai", 45000),
-      it("Thanh cua", 45000),
-      it("Cá viên", 45000),
-      it("Bò viên", 45000),
-      it("Túi phúc", 60000),
-      it("Đậu hủ ki", 30000),
-      it("Đậu hủ non", 30000),
-    ]},
-    { group: "Rau & nấm", items: [
-      it("Rau thập cẩm", 60000),
-      it("Nấm thập cẩm", 60000),
-      it("Nấm kim châm", 30000),
-      it("Nấm đông cô", 30000),
-      it("Mồng tơi", 30000),
-      it("Tần ô", 20000),
-      it("Cải thìa", 20000),
-      it("Rau muống", 20000),
-      it("Cải thảo", 20000),
-      it("Bông cải trắng", 20000),
-    ]},
-    { group: "Tinh bột & món thêm", items: [
-      it("Khoai tây", 20000),
-      it("Miến", 30000),
-      it("Mì", 10000),
-      it("Kim chi", 20000, "1 chén"),
+    { group: "Set lẩu 2 người", items: [
+      it("Set lẩu Tứ Xuyên", 550000, "", "Nước lẩu 2 ngăn, ba chỉ bò Mỹ, bắp bò Mỹ, lá sách bò, thanh cua, cá viên chiên, nấm thập cẩm, rau thập cẩm, miến hoặc mì, đậu hủ ki"),
+      it("Nước lẩu Tứ Xuyên", 100000, "", "Gọi riêng nồi lẩu 2 ngăn, chọn thêm món nhúng"),
     ]},
   ],
-  lau: [
-    { group: "Hải sản & thịt", items: [
-      it("Bạch tuộc", 100000),
-      it("Tôm", 100000),
-      it("Ba chỉ bò Mỹ", 100000),
-      it("Gù bò Mỹ", 120000),
-      it("Bắp bò Mỹ", 90000),
-      it("Lá sách bò", 90000),
-      it("Ba rọi heo", 80000),
-      it("Bao tử cá basa", 45000),
+  topping: [
+    { group: "Bò Mỹ", items: [
+      it("Ba chỉ bò Mỹ", 100000, "180g"),
+      it("Gù bò Mỹ", 120000, "180g"),
+      it("Thăn ngoại bò Mỹ", 140000, "180g"),
+      it("Bắp bò Mỹ", 90000, "120g"),
+      it("Bò cuộn nấm", 100000, "180g"),
+      it("Lá sách bò", 90000, "120g"),
+    ]},
+    { group: "Heo, gà & hải sản", items: [
+      it("Ba rọi heo", 80000, "180g"),
+      it("Nạc nọng heo", 90000, "180g"),
+      it("Cánh gà", 60000, "200g"),
+      it("Bạch tuộc", 100000, "180g"),
+      it("Mực", 100000, "180g"),
+      it("Tôm", 100000, "180g"),
+      it("Sò nướng", 90000, "1 phần"),
+      it("Bao tử cá basa", 45000, "1 phần"),
     ]},
     { group: "Viên & đậu hủ", items: [
+      it("Thanh cua", 45000, "1 phần"),
+      it("Cá viên", 45000, "1 phần"),
+      it("Bò viên", 45000, "1 phần"),
+      it("Túi phúc", 60000, "1 phần"),
       it("Đậu hủ phô mai", 45000),
-      it("Thanh cua", 45000),
-      it("Cá viên", 45000),
-      it("Bò viên", 45000),
-      it("Túi phúc", 60000),
       it("Đậu hủ ki", 30000),
-      it("Đậu hủ non", 30000),
+      it("Đậu hủ non", 20000),
     ]},
-    { group: "Rau, nấm & tinh bột", items: [
-      it("Rau thập cẩm", 60000),
+    { group: "Nấm", items: [
       it("Nấm thập cẩm", 60000),
       it("Nấm kim châm", 30000),
       it("Nấm đùi gà", 30000),
       it("Nấm đông cô", 30000),
+    ]},
+    { group: "Rau", items: [
+      it("Rau thập cẩm", 60000),
       it("Mồng tơi", 20000),
       it("Tần ô", 20000),
       it("Cải thìa", 20000),
@@ -161,9 +135,22 @@ export const menu = {
       it("Rau muống", 20000),
       it("Bông cải trắng", 20000),
       it("Khoai tây", 20000),
+    ]},
+    { group: "Tinh bột & món thêm", items: [
       it("Miến", 20000),
       it("Mì", 10000),
-      it("Kim chi", 20000, "1 chén"),
+      it("Cơm trắng", 10000),
+      it("Kim chi", 20000),
+    ]},
+  ],
+  mon: [
+    { group: "Món ăn", items: [
+      it("Bò lúc lắc khoai tây chiên", 170000, "", "Beef tenderloin & french fries"),
+      it("Nui bò lúc lắc", 170000, "", "Beef penne pasta"),
+      it("Cánh gà sốt bơ tỏi", 100000, "", "Garlic butter chicken wings"),
+      it("Cơm chiên hải sản", 100000, "", "Seafood fried rice"),
+      it("Mì xào hải sản", 150000, "", "Seafood stir-fried noodles"),
+      it("Xúc xích chiên", 80000, "", "Fried sausage"),
     ]},
   ],
   drink: [

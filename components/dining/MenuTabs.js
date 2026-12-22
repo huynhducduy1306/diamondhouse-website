@@ -1,26 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { menu, showPrices } from "./data";
+import { menu, menuTabs as tabs, showPrices } from "./data";
 
 const price = (v) => (v / 1000).toLocaleString("vi-VN") + "k";
 
-const tabs = [
-  { id: "bbq", label: "BBQ nướng" },
-  { id: "lau", label: "Lẩu Tứ Xuyên" },
-  { id: "drink", label: "Đồ uống" },
-];
-
 export default function MenuTabs() {
-  const [tab, setTab] = useState("bbq");
+  const [tab, setTab] = useState(tabs[0].id);
 
   return (
     <section id="thuc-don">
       <div className="section-inner">
         <div className="rooms-head">
           <div>
-            <div className="intro-label">Thực đơn tiêu biểu</div>
-            <h2 style={{ marginTop: 18 }}>Món gọi lẻ theo đĩa.</h2>
+            <div className="intro-label">Thực đơn</div>
+            <h2 style={{ marginTop: 18 }}>Set cho hai người, hoặc gọi lẻ.</h2>
           </div>
           <p>{showPrices ? "Giá tính bằng nghìn đồng, đã gồm VAT. " : "Giá xem tại bàn qua mã QR. "}Món có thể hết theo nguyên liệu trong ngày.</p>
         </div>
@@ -45,7 +39,7 @@ export default function MenuTabs() {
                   <li key={it.name}>
                     <div>
                       <div className="dn-item-name">{it.name}</div>
-                      {it.unit && <div className="dn-item-desc">{it.unit}</div>}
+                      {(it.desc || it.unit) && <div className="dn-item-desc">{[it.unit, it.desc].filter(Boolean).join(" · ")}</div>}
                     </div>
                     {showPrices && <div className="dn-item-unit">{price(it.price)}</div>}
                   </li>

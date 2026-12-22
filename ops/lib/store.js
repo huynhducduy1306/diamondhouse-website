@@ -85,8 +85,8 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
   function recipeFor(m, options) {
     if (m.kind !== "pot") return m.recipe;
     const pot = POTS[options.pot];
-    const sides = options.pot === "twin" ? [options.left, options.right] : [options.left];
-    return sides.map((b) => [BROTHS.find((x) => x.id === b).ing, pot.perSideMl]);
+    const sides = pot.sides === 2 ? [options.left, options.right] : [options.left];
+    return [...sides.map((b) => [BROTHS.find((x) => x.id === b).ing, pot.perSideMl]), ...(pot.recipe || [])];
   }
   function needsOf(lines) {
     const need = new Map();
@@ -112,7 +112,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
   }
   const itemOut = (m) =>
     s.soldOut.has(m.id) || (m.kind !== "pot" && m.recipe.some(([ing, q]) => available(ing) < q));
-  const brothOut = (b) => available(BROTHS.find((x) => x.id === b).ing) < POTS.twin.perSideMl;
+  const brothOut = (b) => available(BROTHS.find((x) => x.id === b).ing) < Math.min(...Object.values(POTS).map((p) => p.perSideMl));
 
   function linePrice(l) {
     const m = s.menu[l.menuId];
@@ -123,12 +123,13 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     if (m.kind !== "pot") return m.name;
     const name = (b) => BROTHS.find((x) => x.id === b).name;
     const o = l.options;
-    return o.pot === "twin" ? `Nồi uyên ương: ${name(o.left)} + ${name(o.right)}` : `Nồi một ngăn: ${name(o.left)}`;
+    const pot = POTS[o.pot];
+    return pot.sides === 2 ? `${pot.name}: ${name(o.left)} + ${name(o.right)}` : `${pot.name}: ${name(o.left)}`;
   }
   function lineNote(l) {
     const parts = [];
     const o = l.options || {};
-    const spicy = [o.left, o.pot === "twin" ? o.right : null].some((b) => BROTHS.find((x) => x.id === b)?.spicy);
+    const spicy = [o.left, POTS[o.pot]?.sides === 2 ? o.right : null].some((b) => BROTHS.find((x) => x.id === b)?.spicy);
     if (spicy && o.spice) parts.push(`Cay cấp ${o.spice}/5`);
     if (l.note) parts.push(l.note);
     return parts.join(" · ");
@@ -150,11 +151,12 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       if (m.kind === "pot") {
         const o = r.options || {};
         const ok = (b) => BROTHS.some((x) => x.id === b);
-        if (!POTS[o.pot] || !ok(o.left) || (o.pot === "twin" && !ok(o.right)))
+        const twin = POTS[o.pot]?.sides === 2;
+        if (!POTS[o.pot] || !ok(o.left) || (twin && !ok(o.right)))
           fail("INVALID", "Chọn nồi và nước lẩu trước khi gửi.");
         const spice = Number(o.spice ?? 0);
         if (!Number.isInteger(spice) || spice < 0 || spice > 5) fail("INVALID", "Cấp cay từ 0 đến 5.");
-        options = { pot: o.pot, left: o.left, right: o.pot === "twin" ? o.right : null, spice };
+        options = { pot: o.pot, left: o.left, right: twin ? o.right : null, spice };
       }
       const note = typeof r.note === "string" ? r.note.trim().slice(0, 120) : "";
       return { menuId: m.id, qty, options, note };
@@ -475,7 +477,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
 
   function menuView(stove) {
     return Object.values(s.menu)
-      .filter((m) => !stove || m.outlet === "drink" || m.outlet === "side" || (m.outlet === "lau") === (stove === "induction"))
+      .filter((m) => !stove || !["bbq", "lau"].includes(m.outlet) || (m.outlet === "lau") === (stove === "induction"))
       .map((m) => ({
         id: m.id,
         name: m.name,
@@ -484,6 +486,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
         kind: m.kind || "item",
         price: m.price,
         unit: m.unit,
+        desc: m.desc || "",
         out: itemOut(m),
         manualOut: s.soldOut.has(m.id),
       }));
