@@ -2,7 +2,7 @@
 //
 // Tên tiếng Anh của từng món khai báo một lần trong bảng en, các set chỉ ghi
 // tên tiếng Việt. Thêm món mới thì thêm vào bảng en trước.
-// price tính bằng đồng. unit: chữ sau giá.
+// price tính bằng đồng, trang hiển thị theo nghìn đồng. unit: chữ sau giá.
 
 export const en = {
   "Salad dầu giấm": "Garden salad with vinaigrette",
@@ -93,7 +93,6 @@ export const setMenus = [
         ],
       },
       {
-        note: "Set 04 đến Set 06 áp dụng cho đoàn từ 2 khách.",
         sets: [
           set("Set 04", 100000, ["Rau xào", "Salad trộn", "Cá kho tộ / Cá chiên", "Trứng chiên hành", "Canh cải thịt bằm", "Cơm trắng"]),
           set("Set 05", 100000, ["Rau xào", "Salad trộn", "Gà kho", "Trứng chiên hành", "Canh chua", "Cơm trắng"]),
@@ -121,7 +120,7 @@ export const setMenus = [
   {
     id: "tiec-hai-san",
     title: "Tiệc hải sản",
-    subtitle: "Seafood party menus · 2026–2027",
+    subtitle: "Seafood party menus",
     note: "Phục vụ bữa trưa và bữa tối. Giá tính theo khách.",
     unit: "/ khách",
     rows: [

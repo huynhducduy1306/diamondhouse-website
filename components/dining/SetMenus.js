@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { en, setMenus } from "./sets";
-import { cx, money } from "./util";
+import { cx } from "./util";
 import s from "./dining.module.css";
 
 // Trình bày theo file Diamond-House-Menu-V2.pdf: mỗi set một cột, tên món song ngữ.
@@ -47,15 +47,14 @@ export default function SetMenus() {
                     ))}
                   </ul>
                   <p className={s.setPrice}>
-                    {money(x.price)} {menu.unit && <small>{menu.unit}</small>}
+                    {x.price / 1000} {menu.unit && <small>{menu.unit}</small>}
                   </p>
                 </article>
               ))}
             </div>
-            {row.note && <p className={s.setNote}>{row.note}</p>}
           </div>
         ))}
-        <p className={s.setNote}>{menu.note}</p>
+        <p className={s.setNote}>Đơn vị tính: nghìn đồng. {menu.note}</p>
       </div>
     </section>
   );
