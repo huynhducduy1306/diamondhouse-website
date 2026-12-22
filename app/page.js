@@ -197,9 +197,20 @@ export default function Home() {
                 <a href={contact.zalo} {...ext} className="btn">
                   Đặt phòng qua Zalo
                 </a>
-                <a href={contact.phoneHref} className="btn btn-outline">
-                  Gọi {contact.phone}
-                </a>
+              </div>
+              <div className="cta-phones">
+                {contact.phones.map((g) => (
+                  <div className="cta-phone-group" key={g.label}>
+                    <div className="cta-phone-label">{g.label}</div>
+                    <div className="cta-phone-nums">
+                      {g.numbers.map((p) => (
+                        <a key={p.href} href={p.href}>
+                          {p.number}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
             <div className="cta-prices reveal">
@@ -231,12 +242,20 @@ export default function Home() {
           </div>
           <div>
             <div className="foot-h">Liên hệ</div>
-            <a href={contact.phoneHref}>Điện thoại: {contact.phone}</a>
+            {contact.phones.map((g) => (
+              <div className="foot-phones" key={g.label}>
+                <span>{g.label}</span>
+                {g.numbers.map((p) => (
+                  <a key={p.href} href={p.href}>
+                    {p.number}
+                  </a>
+                ))}
+              </div>
+            ))}
             <a href={contact.zalo} {...ext}>
-              Zalo: {contact.phone}
+              Zalo ↗
             </a>
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
-            <span>Lễ tân 24/7</span>
           </div>
           <div>
             <div className="foot-h">Địa chỉ</div>
