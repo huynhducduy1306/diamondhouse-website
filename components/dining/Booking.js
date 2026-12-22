@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { info, notes } from "./data";
-import { setGroups, choiceId, findChoice, lunchHours } from "./sets";
+import { meals, setGroups, choiceId, findChoice, lunchHours } from "./sets";
 import { cx, money } from "./util";
 import s from "./dining.module.css";
 
@@ -14,7 +14,7 @@ const types = { both: "BBQ & Lẩu, tư vấn giúp", bbq: "BBQ nướng", lau: 
 const nowVN = () =>
   new Date().toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).slice(0, 16);
 
-export default function Booking({ choice, setChoice, notify }) {
+export default function Booking({ pick, setPick, notify }) {
   const [form, setForm] = useState({
     name: "", phone: "", date: "", time: "18:30", guests: "4", room: "", note: "",
   });
@@ -35,20 +35,22 @@ export default function Booking({ choice, setChoice, notify }) {
     if (message) textRef.current?.scrollIntoView({ block: "center" });
   }, [message]);
 
+  const { choice } = pick;
   const picked = findChoice(choice); // null khi khách gọi món lẻ
   const lunchOnly = !!picked?.pkg.lunchOnly;
   const openTime = lunchOnly ? lunchHours.from : info.openTime;
   const lastTime = lunchOnly ? lunchHours.to : info.lastOrderTime;
 
-  // Chọn set trưa mà giờ đang để buổi tối thì chuyển sang giờ trưa
+  // Đặt set từ bữa nào thì giờ trong form chuyển về bữa đó; set trưa luôn là giờ trưa
   useEffect(() => {
     setMessage("");
     setErrors({});
-    if (lunchOnly)
-      setForm((f) =>
-        f.time >= lunchHours.from && f.time <= lunchHours.to ? f : { ...f, time: lunchHours.suggest }
-      );
-  }, [choice, lunchOnly]);
+    const meal = meals.find((m) => m.id === (lunchOnly ? "trua" : pick.meal));
+    if (!meal) return;
+    const isLunch = (t) => t >= lunchHours.from && t <= lunchHours.to;
+    const fits = (t) => (meal.id === "trua" ? isLunch(t) : t >= "17:00");
+    setForm((f) => (fits(f.time) ? f : { ...f, time: meal.suggest }));
+  }, [pick, lunchOnly]);
 
   const set = (key) => (e) => {
     setMessage("");
@@ -165,7 +167,7 @@ export default function Booking({ choice, setChoice, notify }) {
               {field("room", "Số phòng (nếu đang ở resort)", { maxLength: 20 })}
               <div className={cx(s.field, s.wide)}>
                 <label htmlFor="bk-type">Món hoặc set menu</label>
-                <select id="bk-type" value={choice} onChange={(e) => setChoice(e.target.value)}>
+                <select id="bk-type" value={choice} onChange={(e) => setPick({ choice: e.target.value, meal: null })}>
                   <optgroup label="Gọi món">
                     {Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </optgroup>

@@ -11,7 +11,8 @@ import s from "./dining.module.css";
 
 export default function Dining() {
   const [tab, setTab] = useState("topping");
-  const [choice, setChoice] = useState("both"); // món hoặc set đang chọn trong form
+  // Món hoặc set đang chọn trong form. meal chỉ có khi khách bấm đặt từ mục Set menu.
+  const [pick, setPick] = useState({ choice: "both", meal: null });
   const [toast, setToast] = useState("");
   const timer = useRef(null);
 
@@ -90,11 +91,11 @@ export default function Dining() {
           </div>
         </section>
 
-        <SetMenus onChoose={setChoice} notify={notify} />
+        <SetMenus onChoose={(choice, meal) => setPick({ choice, meal })} />
 
         <MenuList tab={tab} setTab={setTab} />
 
-        <Booking choice={choice} setChoice={setChoice} notify={notify} />
+        <Booking pick={pick} setPick={setPick} notify={notify} />
       </main>
 
       <footer className={s.footer}>

@@ -5,20 +5,30 @@
 //
 // price: giá bằng đồng, null = khách hỏi giá. unit: chữ sau giá.
 // lunchOnly: true = chỉ nhận giờ trong khung lunchHours.
+// image: ảnh thẻ; menu có image riêng thì popup dùng ảnh đó.
 // minGuests: số khách tối thiểu để đặt set.
 
 // CHƯA XÁC NHẬN: khung giờ ăn trưa nhà hàng nhận set trưa.
 export const lunchHours = { from: "10:30", to: "14:00", suggest: "11:30" };
 
+// Bữa ăn khách chọn. suggest: giờ điền sẵn vào form khi đặt set từ bữa đó.
+export const meals = [
+  { id: "trua", label: "Ăn trưa", suggest: lunchHours.suggest },
+  { id: "toi", label: "Ăn tối", suggest: "18:30" },
+];
+
+// meals của mỗi nhóm: nhóm đó phục vụ bữa nào.
 export const setGroups = [
   {
     id: "trua",
-    label: "Dùng bữa trưa",
+    title: "Cơm trưa",
+    label: "Set cơm trưa",
+    meals: ["trua"],
     packages: [
       {
         id: "trua-100",
-        tab: "Set trưa 100K",
         name: "Set trưa 100K",
+        image: "/images/dining/set-1.webp",
         price: 100000,
         unit: "",
         note: "Áp dụng cho đoàn từ 2 khách.",
@@ -32,8 +42,8 @@ export const setGroups = [
       },
       {
         id: "trua-7-mon",
-        tab: "Set trưa 7 món",
         name: "Set trưa 7 món",
+        image: "/images/v2/restaurant-table-sm.webp",
         price: null, // CHƯA XÁC NHẬN: bảng menu không ghi giá
         unit: "",
         note: "Đã gồm cơm trắng và tráng miệng.",
@@ -49,12 +59,14 @@ export const setGroups = [
   },
   {
     id: "party",
-    label: "Party hải sản, dùng trưa hoặc tối",
+    title: "Party hải sản",
+    label: "Party hải sản (trưa hoặc tối)",
+    meals: ["trua", "toi"],
     packages: [
       {
         id: "party-250",
-        tab: "Party 250K",
         name: "Party hải sản 250K",
+        image: "/images/v2/restaurant-terrace-sm.webp",
         price: 250000,
         unit: "/ khách",
         note: "Bảy món, đã gồm lẩu và tráng miệng.",
@@ -66,8 +78,8 @@ export const setGroups = [
       },
       {
         id: "party-300",
-        tab: "Party 300K",
         name: "Party hải sản 300K",
+        image: "/images/v2/event-dinner-sm.webp",
         price: 300000,
         unit: "/ khách",
         note: "Bảy món, đã gồm lẩu và tráng miệng.",
@@ -79,8 +91,8 @@ export const setGroups = [
       },
       {
         id: "party-400",
-        tab: "Party 400K",
         name: "Party hải sản 400K",
+        image: "/images/v2/event-table-sm.webp",
         price: 400000,
         unit: "/ khách",
         note: "Tám món, đã gồm lẩu và tráng miệng.",
