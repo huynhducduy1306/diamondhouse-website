@@ -1,36 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Header from "./Header";
 import SetMenus from "./SetMenus";
 import MenuList from "./MenuList";
 import Booking from "./Booking";
 import { info, outlets, illustrativePhotos } from "./data";
-import { isChoice } from "./sets";
 import { cx } from "./util";
 import s from "./dining.module.css";
 
 export default function Dining() {
   const [tab, setTab] = useState("topping");
-  // Món hoặc set đang chọn trong form. meal chỉ có khi khách bấm đặt từ mục Set menu.
-  const [pick, setPick] = useState({ choice: "both", meal: null });
-  const [toast, setToast] = useState("");
-  const timer = useRef(null);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  // Khách chọn set ở trang chủ: /am-thuc?set=party-250:0&bua=toi#dat-ban
-  useEffect(() => {
-    const query = new URLSearchParams(window.location.search);
-    const choice = query.get("set") || "";
-    if (isChoice(choice)) setPick({ choice, meal: query.get("bua") });
-  }, []);
-
-  const notify = (text) => {
-    setToast(text);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(""), 2800);
-  };
 
   return (
     <div className={s.page}>
@@ -99,11 +79,11 @@ export default function Dining() {
           </div>
         </section>
 
-        <SetMenus onChoose={(choice, meal) => setPick({ choice, meal })} />
-
         <MenuList tab={tab} setTab={setTab} />
 
-        <Booking pick={pick} setPick={setPick} notify={notify} />
+        <SetMenus />
+
+        <Booking />
       </main>
 
       <footer className={s.footer}>
@@ -114,15 +94,13 @@ export default function Dining() {
           </a>
           <p>© 2026 Diamond House Resort</p>
           <div className={s.footerLinks}>
-            <a href="#set-menu">Set menu</a>
             <a href="#thuc-don">Thực đơn</a>
+            <a href="#set-menu">Set menu</a>
             <a href="#dat-ban">Đặt bàn</a>
             <a href="/">Về trang resort</a>
           </div>
         </div>
       </footer>
-
-      <div className={cx(s.toast, toast && s.toastShow)} role="status">{toast}</div>
     </div>
   );
 }

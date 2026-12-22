@@ -39,10 +39,10 @@ public/
 
 ## Trang nhà hàng (/am-thuc)
 
-- Món, set, giờ phục vụ nằm trong `components/dining/data.js`.
+- Món gọi lẻ, giờ phục vụ nằm trong `components/dining/data.js`; set menu (theo Diamond-House-Menu-V2.pdf) trong `components/dining/sets.js`.
 - Đổi `showPrices` thành `true` để hiện giá, `showUnits` để hiện định lượng.
 - Ảnh trong `public/images/dining/` là ảnh minh họa; thay bằng ảnh thật rồi đổi `illustrativePhotos` thành `false`.
-- Form đặt bàn chưa có backend: khách tự gửi nội dung qua Zalo hoặc email.
+- Đặt bàn: khách gọi hoặc nhắn Zalo, trang không có form.
 - Style nằm riêng trong `components/dining/dining.module.css`.
 
 ## Thêm / đổi ảnh

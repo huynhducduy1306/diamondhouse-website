@@ -3,7 +3,6 @@ import Rooms from "../components/Rooms";
 import Gallery from "../components/Gallery";
 import Reveal from "../components/Reveal";
 import HeroVideo from "../components/HeroVideo";
-import SetMenus from "../components/dining/SetMenus";
 import { Img, Icon } from "../components/ui";
 import { contact, amenities, rooms } from "../lib/data";
 
@@ -162,7 +161,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <SetMenus onHome />
 
         {/* EVENTS */}
         <section className="events">

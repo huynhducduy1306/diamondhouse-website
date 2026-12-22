@@ -14,14 +14,10 @@ export const illustrativePhotos = true;
 export const info = {
   hours: "8:00 – 22:00 hằng ngày",
   lastOrder: "Nhận món cuối lúc 21:30",
-  openTime: "08:00", // giờ sớm nhất cho form đặt bàn
-  lastOrderTime: "21:30", // giờ muộn nhất cho form đặt bàn
   location: "Tầng trệt nhà hàng BBQ, khuôn viên Diamond House, 115A Võ Nguyên Giáp, Mũi Né",
-  payment: "Tiền mặt hoặc chuyển khoản. Giá đã gồm VAT.",
   phone: "0946 037 117",
   phoneHref: "tel:+84946037117",
   zalo: contact.zalo, // Zalo OA chính thức, sửa trong lib/data.js
-  email: contact.email,
 };
 
 // Phiếu mục 13 câu 5 chưa chốt có hiện giá trên website hay không.
@@ -61,23 +57,12 @@ export const outlets = [
 const it = (name, price, unit = "", desc = "") => ({ name, price, unit, desc });
 
 export const menuTabs = [
-  { id: "set", label: "Set 2 người" },
   { id: "topping", label: "Nướng & nhúng lẩu" },
   { id: "mon", label: "Món ăn" },
   { id: "drink", label: "Đồ uống" },
 ];
 
 export const menu = {
-  set: [
-    { group: "Set nướng 2 người", items: [
-      it("Set nướng 1", 400000, "", "Cơm chiên bò kim chi, ba chỉ bò Mỹ cuộn nấm, gù bò Mỹ, ba chỉ heo, cánh gà, xúc xích, kim chi, rau ăn kèm, salad giấm"),
-      it("Set nướng 2", 500000, "", "Như set 1, thêm bạch tuộc và tôm"),
-    ]},
-    { group: "Set lẩu 2 người", items: [
-      it("Set lẩu Tứ Xuyên", 550000, "", "Nước lẩu 2 ngăn, ba chỉ bò Mỹ, bắp bò Mỹ, lá sách bò, thanh cua, cá viên chiên, nấm thập cẩm, rau thập cẩm, miến hoặc mì, đậu hủ ki"),
-      it("Nước lẩu Tứ Xuyên", 100000, "", "Gọi riêng nồi lẩu 2 ngăn, chọn thêm món nhúng"),
-    ]},
-  ],
   topping: [
     { group: "Bò Mỹ", items: [
       it("Ba chỉ bò Mỹ", 100000, "180g"),
@@ -175,9 +160,3 @@ export const menu = {
     ]},
   ],
 };
-
-export const notes = [
-  { title: "Thanh toán", desc: "Tiền mặt hoặc chuyển khoản. Giá trên thực đơn đã gồm VAT." },
-  // Khi Web Vận hành (gọi món QR) chạy thật, thêm lưu ý "Gọi món tại bàn" ở đây.
-  { title: "Nhóm đông", desc: "Nhóm đông vui lòng gọi trước để nhà hàng ghép bàn và chuẩn bị chỗ." },
-];

@@ -1,144 +1,148 @@
-// Set menu: sửa món, giá, thêm bớt set tại đây.
+// Set menu theo file "Diamond-House-Menu-V2.pdf". Sửa món, giá tại đây.
 //
-// Nguồn: poster "Thực đơn set menu 100K", bảng Menu 1-2-3 ăn trưa và file
-// "SET MENU PARTY Hai San.docx" (2026-2027).
-//
-// price: giá bằng đồng, null = khách hỏi giá. unit: chữ sau giá.
-// lunchOnly: true = chỉ nhận giờ trong khung lunchHours.
-// image: ảnh thẻ; menu có image riêng thì popup dùng ảnh đó.
-// minGuests: số khách tối thiểu để đặt set.
+// Tên tiếng Anh của từng món khai báo một lần trong bảng en, các set chỉ ghi
+// tên tiếng Việt. Thêm món mới thì thêm vào bảng en trước.
+// price tính bằng đồng. unit: chữ sau giá.
 
-import { menu, outlets } from "./data";
+export const en = {
+  "Salad dầu giấm": "Garden salad with vinaigrette",
+  "Rau muống xào tỏi": "Garlic water spinach",
+  "Gà xào sả ớt": "Lemongrass & chili chicken",
+  "Cá kho": "Braised fish",
+  "Canh cải thịt bằm": "Mustard green & minced pork soup",
+  "Cơm trắng": "Steamed rice",
+  "Tráng miệng": "Dessert",
+  "Rau luộc kho quẹt": "Boiled vegetables with kho quẹt dip",
+  "Sườn ram mặn": "Caramelized pork ribs",
+  "Cá diêu hồng chiên sốt xoài": "Fried red tilapia with mango sauce",
+  "Canh bí đỏ thịt bằm": "Pumpkin & minced pork soup",
+  "Cải thìa xào dầu hào": "Bok choy in oyster sauce",
+  "Mực xào chua ngọt": "Sweet & sour squid",
+  "Thịt kho trứng": "Braised pork & eggs",
+  "Canh bầu tôm / thịt": "Bottle gourd soup with shrimp or pork",
+  "Rau xào": "Stir-fried vegetables",
+  "Salad trộn": "Mixed salad",
+  "Cá kho tộ / Cá chiên": "Clay pot fish or fried fish",
+  "Trứng chiên hành": "Scallion omelet",
+  "Gà kho": "Braised chicken",
+  "Canh chua": "Vietnamese sour soup",
+  "Thịt kho": "Braised pork",
+  "Cơm chiên bò kim chi": "Beef & kimchi fried rice",
+  "Ba chỉ bò Mỹ cuộn nấm": "US beef short plate rolls with mushrooms",
+  "Gù bò Mỹ": "US beef hump",
+  "Ba chỉ heo": "Pork belly",
+  "Cánh gà": "Chicken wings",
+  "Xúc xích": "Sausages",
+  "Kim chi": "Kimchi",
+  "Rau ăn kèm": "Fresh greens",
+  "Bạch tuộc": "Octopus",
+  "Tôm": "Shrimp",
+  "Nước lẩu 2 ngăn": "Dual-broth hot pot",
+  "Nấm thập cẩm": "Assorted mushrooms",
+  "Rau thập cẩm": "Mixed vegetables",
+  "Miến / Mì": "Glass noodles or wheat noodles",
+  "Đậu hũ ky": "Bean curd skin",
+  "Ba chỉ bò Mỹ": "US beef short plate",
+  "Bắp bò Mỹ": "US beef shank",
+  "Lá sách bò": "Beef omasum",
+  "Thanh cua": "Crab sticks",
+  "Cá viên chiên": "Fried fish balls",
+  "Gỏi bò bóp thấu": "Vietnamese beef salad",
+  "Mực xào sa tế": "Squid stir-fried with chili paste",
+  "Chả giò hải sản": "Crispy seafood spring rolls",
+  "Tôm hấp nước dừa": "Shrimp steamed in coconut water",
+  "Cơm chiên cá mặn": "Salted fish fried rice",
+  "Lẩu hải sản": "Seafood hot pot",
+  "Súp hải sản": "Seafood soup",
+  "Mực chiên giòn": "Crispy fried squid",
+  "Cơm chiên sốt X.O": "XO sauce fried rice",
+  "Cá chim hấp giấy bạc": "Foil-steamed pomfret",
+  "Lẩu gà": "Chicken hot pot",
+  "Ốc hương hấp sả": "Babylon snails steamed with lemongrass",
+  "Gà hấp lá chanh": "Chicken steamed with lime leaves",
+  "Cơm chiên hải sản": "Seafood fried rice",
+  "Lẩu cá bớp": "Cobia hot pot",
+  "Gỏi gà": "Vietnamese chicken salad",
+  "Cá chim nướng giấy bạc": "Foil-grilled pomfret",
+  "Tôm hấp bia": "Beer-steamed shrimp",
+  "Lẩu nấm thập cẩm": "Mixed mushroom hot pot",
+  "Gỏi ngó sen tôm thịt": "Lotus stem salad with shrimp & pork",
+  "Mực chiên xù": "Breaded fried squid",
+  "Cá mú chưng tương": "Grouper steamed with soybean paste",
+  "Lẩu Tứ Xuyên": "Sichuan hot pot",
+  "Gỏi hải sản": "Seafood salad",
+  "Cháo hàu": "Oyster congee",
+};
 
-// CHƯA XÁC NHẬN: khung giờ ăn trưa nhà hàng nhận set trưa.
-export const lunchHours = { from: "10:30", to: "14:00", suggest: "11:30" };
+const set = (name, price, dishes) => ({ name, price, dishes });
 
-// Bữa ăn khách chọn. suggest: giờ điền sẵn vào form khi đặt set từ bữa đó.
-export const meals = [
-  { id: "trua", label: "Ăn trưa", suggest: lunchHours.suggest },
-  { id: "toi", label: "Ăn tối", suggest: "18:30" },
-];
-
-// meals của mỗi nhóm: nhóm đó phục vụ bữa nào.
-export const setGroups = [
+// Mỗi mục là một nút chọn; mỗi row là một trang trong file PDF.
+export const setMenus = [
   {
-    id: "trua",
-    title: "Cơm trưa",
-    label: "Set cơm trưa",
-    meals: ["trua"],
-    packages: [
+    id: "com-viet",
+    title: "Cơm Việt",
+    subtitle: "Vietnamese set menus",
+    note: "Phục vụ bữa trưa.",
+    unit: "",
+    rows: [
       {
-        id: "trua-100",
-        name: "Set trưa 100K",
-        image: "/images/dining/set-1.webp",
-        price: 100000,
-        unit: "",
-        note: "Áp dụng cho đoàn từ 2 khách.",
-        lunchOnly: true,
-        minGuests: 2,
-        menus: [
-          { name: "Set 1", image: "/images/dining/set-1.webp", dishes: ["Rau xào", "Salad trộn", "Cá kho tộ hoặc cá chiên", "Trứng chiên hành", "Canh cải thịt bằm", "Cơm trắng"] },
-          { name: "Set 2", image: "/images/dining/set-2.webp", dishes: ["Rau xào", "Salad trộn", "Gà kho", "Trứng chiên hành", "Canh chua", "Cơm trắng"] },
-          { name: "Set 3", image: "/images/dining/set-3.webp", dishes: ["Rau xào", "Salad trộn", "Thịt kho", "Trứng chiên hành", "Canh cải thịt bằm", "Cơm trắng"] },
+        sets: [
+          set("Set 01", 100000, ["Salad dầu giấm", "Rau muống xào tỏi", "Gà xào sả ớt", "Cá kho", "Canh cải thịt bằm", "Cơm trắng", "Tráng miệng"]),
+          set("Set 02", 100000, ["Salad dầu giấm", "Rau luộc kho quẹt", "Sườn ram mặn", "Cá diêu hồng chiên sốt xoài", "Canh bí đỏ thịt bằm", "Cơm trắng", "Tráng miệng"]),
+          set("Set 03", 100000, ["Salad dầu giấm", "Cải thìa xào dầu hào", "Mực xào chua ngọt", "Thịt kho trứng", "Canh bầu tôm / thịt", "Cơm trắng", "Tráng miệng"]),
         ],
       },
       {
-        id: "trua-7-mon",
-        name: "Set trưa 7 món",
-        image: "/images/v2/restaurant-table-sm.webp",
-        price: null, // CHƯA XÁC NHẬN: bảng menu không ghi giá
-        unit: "",
-        note: "Đã gồm cơm trắng và tráng miệng.",
-        lunchOnly: true,
-        minGuests: 1,
-        menus: [
-          { name: "Menu 1", dishes: ["Salad dầu giấm", "Rau muống xào tỏi", "Gà xào sả ớt", "Cá kho", "Canh cải thịt bằm", "Cơm trắng", "Tráng miệng"] },
-          { name: "Menu 2", dishes: ["Salad dầu giấm", "Rau luộc kho quẹt", "Sườn ram mặn", "Cá diêu hồng chiên sốt xoài", "Canh bí đỏ thịt bằm", "Cơm trắng", "Tráng miệng"] },
-          { name: "Menu 3", dishes: ["Salad dầu giấm", "Cải thìa xào dầu hào", "Mực xào chua ngọt", "Thịt kho trứng", "Canh bầu tôm hoặc thịt", "Cơm trắng", "Tráng miệng"] },
+        note: "Set 04 đến Set 06 áp dụng cho đoàn từ 2 khách.",
+        sets: [
+          set("Set 04", 100000, ["Rau xào", "Salad trộn", "Cá kho tộ / Cá chiên", "Trứng chiên hành", "Canh cải thịt bằm", "Cơm trắng"]),
+          set("Set 05", 100000, ["Rau xào", "Salad trộn", "Gà kho", "Trứng chiên hành", "Canh chua", "Cơm trắng"]),
+          set("Set 06", 100000, ["Rau xào", "Salad trộn", "Thịt kho", "Trứng chiên hành", "Canh cải thịt bằm", "Cơm trắng"]),
         ],
       },
     ],
   },
   {
-    id: "party",
-    title: "Party hải sản",
-    label: "Party hải sản (trưa hoặc tối)",
-    meals: ["trua", "toi"],
-    packages: [
+    id: "nuong-lau",
+    title: "Nướng & Lẩu",
+    subtitle: "Grill & hot pot",
+    note: "Mỗi set dành cho 2 người.",
+    unit: "",
+    rows: [
       {
-        id: "party-250",
-        name: "Party hải sản 250K",
-        image: "/images/v2/restaurant-terrace-sm.webp",
-        price: 250000,
-        unit: "/ khách",
-        note: "Bảy món, đã gồm lẩu và tráng miệng.",
-        minGuests: 1,
-        menus: [
-          { name: "Menu 1", dishes: ["Gỏi bò bóp thấu", "Mực xào sa tế", "Chả giò hải sản", "Tôm hấp nước dừa", "Cơm chiên cá mặn", "Lẩu hải sản", "Tráng miệng"] },
-          { name: "Menu 2", dishes: ["Súp hải sản", "Mực chiên giòn", "Tôm hấp nước dừa", "Cơm chiên sốt X.O", "Cá chim hấp giấy bạc", "Lẩu gà", "Tráng miệng"] },
+        sets: [
+          set("Nướng 01", 400000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Xúc xích", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"]),
+          set("Nướng 02", 500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Xúc xích", "Kim chi", "Bạch tuộc", "Tôm", "Rau ăn kèm", "Salad dầu giấm"]),
+          set("Lẩu hai ngăn", 550000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Đậu hũ ky", "Ba chỉ bò Mỹ", "Bắp bò Mỹ", "Lá sách bò", "Thanh cua", "Cá viên chiên"]),
+        ],
+      },
+    ],
+  },
+  {
+    id: "tiec-hai-san",
+    title: "Tiệc hải sản",
+    subtitle: "Seafood party menus · 2026–2027",
+    note: "Phục vụ bữa trưa và bữa tối. Giá tính theo khách.",
+    unit: "/ khách",
+    rows: [
+      {
+        sets: [
+          set("Set 01", 250000, ["Gỏi bò bóp thấu", "Mực xào sa tế", "Chả giò hải sản", "Tôm hấp nước dừa", "Cơm chiên cá mặn", "Lẩu hải sản", "Tráng miệng"]),
+          set("Set 02", 250000, ["Súp hải sản", "Mực chiên giòn", "Tôm hấp nước dừa", "Cơm chiên sốt X.O", "Cá chim hấp giấy bạc", "Lẩu gà", "Tráng miệng"]),
         ],
       },
       {
-        id: "party-300",
-        name: "Party hải sản 300K",
-        image: "/images/v2/event-dinner-sm.webp",
-        price: 300000,
-        unit: "/ khách",
-        note: "Bảy món, đã gồm lẩu và tráng miệng.",
-        minGuests: 1,
-        menus: [
-          { name: "Menu 1", dishes: ["Súp hải sản", "Ốc hương hấp sả", "Tôm hấp nước dừa", "Gà hấp lá chanh", "Cơm chiên hải sản", "Lẩu cá bớp", "Tráng miệng"] },
-          { name: "Menu 2", dishes: ["Gỏi gà", "Mực xào sa tế", "Cơm chiên hải sản", "Cá chim nướng giấy bạc", "Tôm hấp bia", "Lẩu nấm thập cẩm", "Tráng miệng"] },
+        sets: [
+          set("Set 01", 300000, ["Súp hải sản", "Ốc hương hấp sả", "Tôm hấp nước dừa", "Gà hấp lá chanh", "Cơm chiên hải sản", "Lẩu cá bớp", "Tráng miệng"]),
+          set("Set 02", 300000, ["Gỏi gà", "Mực xào sa tế", "Cơm chiên hải sản", "Cá chim nướng giấy bạc", "Tôm hấp bia", "Lẩu nấm thập cẩm", "Tráng miệng"]),
         ],
       },
       {
-        id: "party-400",
-        name: "Party hải sản 400K",
-        image: "/images/v2/event-table-sm.webp",
-        price: 400000,
-        unit: "/ khách",
-        note: "Tám món, đã gồm lẩu và tráng miệng.",
-        minGuests: 1,
-        menus: [
-          { name: "Menu 1", dishes: ["Gỏi ngó sen tôm thịt", "Mực chiên xù", "Chả giò hải sản", "Ốc hương hấp sả", "Cá mú chưng tương", "Tôm hấp nước dừa", "Lẩu Tứ Xuyên", "Tráng miệng"] },
-          { name: "Menu 2", dishes: ["Gỏi hải sản", "Cá mú chưng tương", "Chả giò hải sản", "Tôm hấp nước dừa", "Cháo hàu", "Gà hấp lá chanh", "Lẩu hải sản", "Tráng miệng"] },
+        sets: [
+          set("Set 01", 400000, ["Gỏi ngó sen tôm thịt", "Mực chiên xù", "Chả giò hải sản", "Ốc hương hấp sả", "Cá mú chưng tương", "Tôm hấp nước dừa", "Lẩu Tứ Xuyên", "Tráng miệng"]),
+          set("Set 02", 400000, ["Gỏi hải sản", "Cá mú chưng tương", "Chả giò hải sản", "Tôm hấp nước dừa", "Cháo hàu", "Gà hấp lá chanh", "Lẩu hải sản", "Tráng miệng"]),
         ],
       },
     ],
   },
 ];
-
-// BBQ và lẩu gọi món lẻ, chỉ hiện ở trang chủ. Tên, ảnh, món lấy từ data.js;
-// ở đây chỉ chọn nhóm món nào nằm trong popup nào.
-const alaCarteGroups = {
-  bbq: ["Bò Mỹ", "Heo, gà & hải sản", "Nấm", "Rau"],
-  lau: ["Bò Mỹ", "Heo, gà & hải sản", "Viên & đậu hủ", "Nấm", "Rau", "Tinh bột & món thêm"],
-};
-export const alaCarte = {
-  id: "bbq-lau",
-  title: "BBQ & Lẩu",
-  packages: outlets.map((o) => ({
-    id: o.id,
-    name: o.name,
-    image: o.image,
-    note: o.tagline,
-    alaCarte: true,
-    menus: alaCarteGroups[o.id].map((name) => ({
-      name,
-      dishes: menu.topping.find((g) => g.group === name).items.map((x) => x.name),
-    })),
-  })),
-};
-
-export const packages = setGroups.flatMap((g) => g.packages);
-
-// Mã lựa chọn dùng chung giữa thẻ set và form đặt bàn, ví dụ "party-250:0"
-// BBQ và lẩu gọi lẻ thì mã chỉ là "bbq" hoặc "lau"
-export const choiceId = (pkg, index) => (pkg.alaCarte ? pkg.id : `${pkg.id}:${index}`);
-export const isChoice = (id) =>
-  alaCarte.packages.some((p) => p.id === id) || !!findChoice(id)?.menu;
-export const findChoice = (id) => {
-  const [pkgId, index] = id.split(":");
-  const pkg = packages.find((p) => p.id === pkgId);
-  return pkg ? { pkg, menu: pkg.menus[Number(index)] } : null;
-};
