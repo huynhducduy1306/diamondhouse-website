@@ -37,6 +37,14 @@ public/
   video/           — intro.mp4 (1080p), intro-sm.mp4 (720p, cho điện thoại), poster
 ```
 
+## Trang nhà hàng (/am-thuc)
+
+- Món, set, giờ phục vụ, nước lẩu nằm trong `components/dining/data.js`.
+- Đổi `showPrices` thành `true` để hiện giá.
+- Ảnh trong `public/images/dining/` là ảnh minh họa; thay bằng ảnh thật rồi đổi `illustrativePhotos` thành `false`.
+- Form đặt bàn chưa có backend: khách tự gửi nội dung qua Zalo hoặc email.
+- Style nằm riêng trong `components/dining/dining.module.css`.
+
 ## Thêm / đổi ảnh
 
 1. Xuất ảnh sang WebP thành 2 bản: `ten-anh.webp` (rộng ~2200px) và `ten-anh-sm.webp` (rộng ~900px).
