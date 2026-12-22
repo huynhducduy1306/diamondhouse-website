@@ -155,14 +155,6 @@ export default function Home() {
               Thực đơn theo mùa từ nguyên liệu địa phương, phục vụ từ 7:00 đến 22:00 — trong nhà hàng kính
               thoáng sáng hoặc ngoài sân khi gió biển lên.
             </p>
-            <div className="hero-ctas">
-              <a href="/am-thuc" className="btn">
-                Thực đơn BBQ & Lẩu
-              </a>
-              <a href="/am-thuc#dat-ban" className="btn btn-ghost">
-                Đặt bàn
-              </a>
-            </div>
           </div>
         </section>
 
