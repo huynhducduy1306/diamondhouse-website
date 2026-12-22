@@ -31,10 +31,10 @@ export const outlets = [
   {
     id: "bbq",
     name: "BBQ nướng tại bàn",
-    tagline: "Set nướng cho 2 người hoặc gọi lẻ từng món nướng.",
+    tagline: "Set nướng cho 2, 4 hoặc 6 người, hoặc gọi lẻ từng món.",
     image: "/images/dining/bbq.webp",
     highlights: [
-      "Hai set nướng cho 2 người",
+      "Sáu set nướng cho nhóm 2, 4 và 6 người",
       "Bò Mỹ, heo, gà, hải sản gọi lẻ theo đĩa",
       "Kèm cơm chiên bò kim chi, salad, rau ăn kèm",
     ],

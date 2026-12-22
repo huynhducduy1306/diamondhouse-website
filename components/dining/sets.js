@@ -1,8 +1,10 @@
-// Set menu theo file "Diamond-House-Menu-V2.pdf". Sửa món, giá tại đây.
+// Set menu theo file "Diamond-House-Menu-V2.pdf"; set nướng 4 và 6 người theo
+// file "LẨU NƯỚNG TỨ XUYÊN.xlsx". Sửa món, giá tại đây.
 //
 // Tên tiếng Anh của từng món khai báo một lần trong bảng en, các set chỉ ghi
 // tên tiếng Việt. Thêm món mới thì thêm vào bảng en trước.
-// price tính bằng đồng, trang hiển thị theo nghìn đồng. unit: chữ sau giá.
+// price tính bằng đồng, trang hiển thị theo nghìn đồng. unit: chữ sau giá,
+// ghi ở mục thì áp dụng cho mọi set trong mục, ghi ở set thì ưu tiên hơn.
 
 export const en = {
   "Salad dầu giấm": "Garden salad with vinaigrette",
@@ -36,6 +38,8 @@ export const en = {
   "Kim chi": "Kimchi",
   "Rau ăn kèm": "Fresh greens",
   "Bạch tuộc": "Octopus",
+  "Nạc nọng heo": "Pork jowl",
+  "Sò nướng": "Grilled shellfish",
   "Tôm": "Shrimp",
   "Nước lẩu 2 ngăn": "Dual-broth hot pot",
   "Nấm thập cẩm": "Assorted mushrooms",
@@ -74,7 +78,7 @@ export const en = {
   "Cháo hàu": "Oyster congee",
 };
 
-const set = (name, price, dishes) => ({ name, price, dishes });
+const set = (name, price, dishes, unit) => ({ name, price, dishes, unit });
 
 // Mỗi mục là một nút chọn; mỗi row là một trang trong file PDF.
 export const setMenus = [
@@ -83,7 +87,7 @@ export const setMenus = [
     title: "Cơm Việt",
     subtitle: "Vietnamese set menus",
     note: "Phục vụ bữa trưa.",
-    unit: "",
+    unit: "/ khách",
     rows: [
       {
         sets: [
@@ -105,8 +109,8 @@ export const setMenus = [
     id: "nuong-lau",
     title: "Nướng & Lẩu",
     subtitle: "Grill & hot pot",
-    note: "Mỗi set dành cho 2 người.",
-    unit: "",
+    note: "",
+    unit: "/ 2 người",
     rows: [
       {
         sets: [
@@ -115,13 +119,25 @@ export const setMenus = [
           set("Lẩu hai ngăn", 550000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Đậu hũ ky", "Ba chỉ bò Mỹ", "Bắp bò Mỹ", "Lá sách bò", "Thanh cua", "Cá viên chiên"]),
         ],
       },
+      {
+        sets: [
+          set("Nướng 03", 800000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
+          set("Nướng 04", 1000000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
+        ],
+      },
+      {
+        sets: [
+          set("Nướng 05", 1200000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
+          set("Nướng 06", 1500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
+        ],
+      },
     ],
   },
   {
     id: "tiec-hai-san",
     title: "Tiệc hải sản",
     subtitle: "Seafood party menus",
-    note: "Phục vụ bữa trưa và bữa tối. Giá tính theo khách.",
+    note: "Phục vụ bữa trưa và bữa tối.",
     unit: "/ khách",
     rows: [
       {
