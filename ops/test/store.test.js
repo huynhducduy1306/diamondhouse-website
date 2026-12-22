@@ -161,8 +161,12 @@ test("menu theo loại bàn: set nướng chỉ bàn nướng, nồi chỉ bàn 
   st.openTable("w_lan", "B05");
   const r = st.submitRequest("B05", { clientKey: key(), lines: [{ menuId: "set_nuong2", qty: 1 }] }).request;
   st.confirmRequest("w_lan", r.id);
-  assert.equal(st.stockOf("tom").reserved, 150, "định lượng set nướng 2 theo file Excel");
-  assert.equal(st.stockOf("kimchi").reserved, 2);
+  assert.equal(st.stockOf("tom").reserved, 0, "set nướng trên menu chưa có định lượng");
+  assert.ok(!ids("L01").includes("set_doan4_b"), "set đoàn chỉ ở bàn nướng");
+  const g = st.submitRequest("B05", { clientKey: key(), lines: [{ menuId: "set_doan4_b", qty: 1 }] }).request;
+  st.confirmRequest("w_lan", g.id);
+  assert.equal(st.stockOf("tom").reserved, 200, "set đoàn trừ kho theo file Excel");
+  assert.equal(st.stockOf("so").reserved, 1);
 });
 
 test("set lẩu 2 người: là một nồi, giữ cả nước lẩu và món kèm, giá 550k", () => {

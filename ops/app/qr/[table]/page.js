@@ -32,6 +32,7 @@ export default function QrMenu({ params }) {
     return [
       has("lau") && { id: "lau", label: "Lẩu Tứ Xuyên" },
       has("bbq") && { id: "bbq", label: "Set nướng" },
+      has("group") && { id: "group", label: "Set đoàn" },
       has("topping") && { id: "topping", label: "Topping" },
       has("dish") && { id: "dish", label: "Món ăn" },
       { id: "drink", label: "Đồ uống" },

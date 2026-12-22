@@ -144,7 +144,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       const m = s.menu[r?.menuId];
       if (!m) fail("INVALID", "Có món không tồn tại.");
       if (m.outlet === "lau" && stove !== "induction") fail("INVALID", `${m.name} chỉ phục vụ ở bàn lẩu.`);
-      if (m.outlet === "bbq" && stove !== "grill") fail("INVALID", `${m.name} chỉ phục vụ ở bàn nướng.`);
+      if (["bbq", "group"].includes(m.outlet) && stove !== "grill") fail("INVALID", `${m.name} chỉ phục vụ ở bàn nướng.`);
       const qty = Number(r.qty);
       if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail("INVALID", `Số lượng ${m.name} phải từ 1 đến 20.`);
       let options = {};
@@ -477,7 +477,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
 
   function menuView(stove) {
     return Object.values(s.menu)
-      .filter((m) => !stove || !["bbq", "lau"].includes(m.outlet) || (m.outlet === "lau") === (stove === "induction"))
+      .filter((m) => !stove || !["bbq", "group", "lau"].includes(m.outlet) || (m.outlet === "lau") === (stove === "induction"))
       .map((m) => ({
         id: m.id,
         name: m.name,

@@ -2,7 +2,7 @@
 // (LẨU_NƯỚNG_TỨ_XUYÊN.xlsx) và "Phiếu thu thập thông tin nhà hàng":
 // 20 bàn nướng, 20 bàn lẩu.
 // Số "allocation" (cấp phát buổi sáng) là SỐ DEMO — chưa có định mức kho.
-// Còn tạm: định lượng set lẩu và món ăn bếp, ngăn thứ hai của nồi lẩu,
+// Còn tạm: định lượng set nướng 1/2, set lẩu và món ăn bếp, ngăn thứ hai của nồi lẩu,
 // số ghế mỗi bàn (4), công thức đồ uống pha chế (chưa trừ kho).
 
 export const STATIONS = {
@@ -58,15 +58,39 @@ const ING = [
 const INGREDIENTS = ING.map(([id, name, unit, allocation]) => ({ id, name, unit, allocation }));
 const ingName = (id) => INGREDIENTS.find((i) => i.id === id).name;
 
-// Set nướng 2 người — định lượng theo file Excel (chỉ trừ kho phần đạm, kim chi, salad, cơm).
-const SET_BASE = [["bo_bachi", 100], ["bo_gu", 150], ["heo_baroi", 150], ["canh_ga", 200], ["kimchi", 2], ["salad", 1], ["com", 1], ["nam_kc", 1]];
+// Set nướng trên menu in. CHƯA CÓ ĐỊNH LƯỢNG nên chưa trừ kho.
 const SETS = [
   { id: "set_nuong1", name: "Set nướng 1 (2 người)", price: 400000,
     desc: "Cơm chiên bò kim chi, ba chỉ bò Mỹ cuộn nấm, gù bò Mỹ, ba chỉ heo, cánh gà, xúc xích, kim chi, rau ăn kèm, salad giấm",
-    recipe: [...SET_BASE, ["xuc_xich", 100]] },
+    recipe: [] },
   { id: "set_nuong2", name: "Set nướng 2 (2 người)", price: 500000,
     desc: "Như set 1, thêm bạch tuộc và tôm",
-    recipe: [...SET_BASE, ["xuc_xich", 100], ["tom", 150], ["bachtuoc", 150]] },
+    recipe: [] },
+];
+
+// Set đoàn: bán riêng, KHÔNG có trên menu in (không hiện trên website).
+// Định lượng theo file LẨU_NƯỚNG_TỨ_XUYÊN.xlsx. Chỉ trừ kho phần đạm, kim chi,
+// salad, cơm, nấm kim châm; rau ăn kèm (xà lách, cà rốt, dưa leo, tía tô, cà tím) chưa theo dõi.
+// "Bò chiên cơm" trong file tính vào ba chỉ bò Mỹ (cùng đơn giá).
+const GROUP_SETS = [
+  { id: "doan2_a", name: "Set đoàn 2 người – Tiêu chuẩn", price: 400000,
+    desc: "Ba chỉ bò Mỹ, gù bò Mỹ, ba chỉ heo, cánh gà, xúc xích, kim chi, salad giấm, cơm, rau ăn kèm",
+    recipe: [["bo_bachi", 100], ["nam_kc", 0.5], ["bo_gu", 150], ["heo_baroi", 150], ["canh_ga", 200], ["salad", 1], ["com", 1], ["xuc_xich", 100], ["kimchi", 2]] },
+  { id: "doan2_b", name: "Set đoàn 2 người – Hải sản", price: 500000,
+    desc: "Ba chỉ bò Mỹ, gù bò Mỹ, ba chỉ heo, cánh gà, tôm, bạch tuộc, kim chi, salad giấm, cơm, rau ăn kèm",
+    recipe: [["bo_bachi", 100], ["nam_kc", 0.5], ["bo_gu", 150], ["heo_baroi", 150], ["canh_ga", 200], ["salad", 1], ["com", 1], ["kimchi", 2], ["tom", 150], ["bachtuoc", 150]] },
+  { id: "doan4_a", name: "Set đoàn 4 người – Tiêu chuẩn", price: 800000,
+    desc: "Ba chỉ bò Mỹ, gù bò Mỹ, ba chỉ heo, cánh gà, nạc nọng heo, bạch tuộc, cơm chiên bò, kim chi, salad giấm, rau ăn kèm",
+    recipe: [["bo_bachi", 300], ["nam_kc", 1], ["bo_gu", 200], ["heo_baroi", 200], ["canh_ga", 400], ["salad", 1], ["com", 1], ["heo_nong", 200], ["bachtuoc", 200], ["kimchi", 2]] },
+  { id: "doan4_b", name: "Set đoàn 4 người – Hải sản", price: 1000000,
+    desc: "Ba chỉ bò Mỹ, gù bò Mỹ, ba chỉ heo, cánh gà, nạc nọng heo, bạch tuộc, tôm, sò nướng, cơm chiên bò, kim chi, salad giấm, rau ăn kèm",
+    recipe: [["bo_bachi", 300], ["nam_kc", 1], ["bo_gu", 180], ["heo_baroi", 180], ["canh_ga", 200], ["salad", 1], ["com", 1], ["heo_nong", 180], ["bachtuoc", 180], ["kimchi", 2], ["so", 1], ["tom", 200]] },
+  { id: "doan6_a", name: "Set đoàn 6 người – Tiêu chuẩn", price: 1200000,
+    desc: "Ba chỉ bò Mỹ, gù bò Mỹ, ba chỉ heo, cánh gà, nạc nọng heo, bạch tuộc, cơm chiên bò, kim chi, salad giấm, rau ăn kèm",
+    recipe: [["bo_bachi", 400], ["nam_kc", 1], ["bo_gu", 400], ["heo_baroi", 400], ["canh_ga", 500], ["salad", 1], ["com", 1], ["heo_nong", 400], ["bachtuoc", 400], ["kimchi", 2]] },
+  { id: "doan6_b", name: "Set đoàn 6 người – Hải sản", price: 1500000,
+    desc: "Như set đoàn 6 người tiêu chuẩn, thêm tôm và sò nướng",
+    recipe: [["bo_bachi", 400], ["nam_kc", 1], ["bo_gu", 400], ["heo_baroi", 400], ["canh_ga", 500], ["salad", 1], ["com", 1], ["heo_nong", 400], ["bachtuoc", 400], ["kimchi", 2], ["tom", 400], ["so", 1]] },
 ];
 
 // Topping (nướng hoặc nhúng lẩu, gọi được ở mọi bàn): [id nguyên liệu, giá, khẩu phần]
@@ -108,10 +132,11 @@ const BOTTLED = [
   ["fanta", 17000], ["nutri", 17000], ["fuze", 17000], ["nuoc_suoi", 10000],
 ];
 
-// outlet: bbq (set nướng, bàn bếp nướng) | lau (nồi, bàn bếp từ) | topping, dish, drink (mọi bàn)
+// outlet: bbq (set nướng), group (set đoàn) — bàn bếp nướng | lau (nồi, bàn bếp từ) | topping, dish, drink (mọi bàn)
 // needsPot: ở bàn đã gọi nồi, topping chờ nồi ra trước rồi mới làm.
 const MENU = [
   ...SETS.map((x) => ({ ...x, outlet: "bbq", station: "kitchen", unit: "1 set" })),
+  ...GROUP_SETS.map((x) => ({ ...x, id: "set_" + x.id, outlet: "group", station: "kitchen", unit: "1 set" })),
   { id: "pot", name: "Nồi lẩu", outlet: "lau", station: "kitchen", kind: "pot", price: 0, unit: "1 nồi", recipe: [] },
   ...TOPPINGS.map(([ing, price, q]) => ({
     id: "tp_" + ing, name: ingName(ing), outlet: "topping", station: "kitchen", needsPot: true, price, unit: unitOf(ing, q), recipe: [[ing, q]],
