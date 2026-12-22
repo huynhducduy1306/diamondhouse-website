@@ -3,6 +3,7 @@ import Rooms from "../components/Rooms";
 import Gallery from "../components/Gallery";
 import Reveal from "../components/Reveal";
 import HeroVideo from "../components/HeroVideo";
+import SetMenus from "../components/dining/SetMenus";
 import { Img, Icon } from "../components/ui";
 import { contact, amenities, rooms } from "../lib/data";
 
@@ -155,8 +156,13 @@ export default function Home() {
               Thực đơn theo mùa từ nguyên liệu địa phương, phục vụ từ 7:00 đến 22:00 — trong nhà hàng kính
               thoáng sáng hoặc ngoài sân khi gió biển lên.
             </p>
+            <div className="hero-ctas">
+              <a href="/am-thuc#thuc-don" className="btn">Xem thực đơn</a>
+              <a href="/am-thuc#dat-ban" className="btn btn-ghost">Đặt bàn</a>
+            </div>
           </div>
         </section>
+        <SetMenus onHome />
 
         {/* EVENTS */}
         <section className="events">

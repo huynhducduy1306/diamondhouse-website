@@ -87,6 +87,9 @@
 .page .conceptBody ul { margin-bottom: 20px; font-size: 14px; }
 .conceptBody li { padding: 7px 0; border-bottom: 1px solid #e9dfd1; }
 
+/* Khi set menu nằm ở trang chủ: canh lề theo .wrap của trang chủ */
+.onHome .wrap { width: calc(min(var(--wrap), 100%) - 2 * clamp(20px, 4vw, 48px)); }
+
 /* Set menu */
 .setSection { background: #241a16; color: #f6e9d7; }
 .setSection .eyebrow { color: #e3bd82; }

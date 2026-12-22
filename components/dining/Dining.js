@@ -6,6 +6,7 @@ import SetMenus from "./SetMenus";
 import MenuList from "./MenuList";
 import Booking from "./Booking";
 import { info, outlets, illustrativePhotos } from "./data";
+import { findChoice } from "./sets";
 import { cx } from "./util";
 import s from "./dining.module.css";
 
@@ -17,6 +18,13 @@ export default function Dining() {
   const timer = useRef(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Khách chọn set ở trang chủ: /am-thuc?set=party-250:0&bua=toi#dat-ban
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const choice = query.get("set") || "";
+    if (findChoice(choice)?.menu) setPick({ choice, meal: query.get("bua") });
+  }, []);
 
   const notify = (text) => {
     setToast(text);
