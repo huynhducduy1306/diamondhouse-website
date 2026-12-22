@@ -6,7 +6,7 @@ import SetMenus from "./SetMenus";
 import MenuList from "./MenuList";
 import Booking from "./Booking";
 import { info, outlets, illustrativePhotos } from "./data";
-import { findChoice } from "./sets";
+import { isChoice } from "./sets";
 import { cx } from "./util";
 import s from "./dining.module.css";
 
@@ -23,7 +23,7 @@ export default function Dining() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const choice = query.get("set") || "";
-    if (findChoice(choice)?.menu) setPick({ choice, meal: query.get("bua") });
+    if (isChoice(choice)) setPick({ choice, meal: query.get("bua") });
   }, []);
 
   const notify = (text) => {

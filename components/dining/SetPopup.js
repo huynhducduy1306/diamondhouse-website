@@ -36,11 +36,13 @@ export default function SetPopup({ pkg, mealLabel, onClose, onChoose }) {
 
   // Zalo không nhận sẵn nội dung qua link, nên sao chép câu hỏi để khách dán
   const ask = () => {
-    const text = [
-      `Chào Diamond House, mình muốn hỏi ${pkg.name}, ${menu.name} (${mealLabel.toLowerCase()}):`,
-      ...menu.dishes.map((d) => `- ${d}`),
-      "Nhà hàng tư vấn giúp mình nhé.",
-    ].join("\n");
+    const text = pkg.alaCarte
+      ? `Chào Diamond House, mình muốn hỏi ${pkg.name}. Nhà hàng tư vấn giúp mình nhé.`
+      : [
+          `Chào Diamond House, mình muốn hỏi ${pkg.name}, ${menu.name} (${mealLabel.toLowerCase()}):`,
+          ...menu.dishes.map((d) => `- ${d}`),
+          "Nhà hàng tư vấn giúp mình nhé.",
+        ].join("\n");
     const failed = () => setHint("Chưa sao chép được, bạn nhắn tên set giúp nhà hàng.");
     if (!navigator.clipboard) return failed();
     navigator.clipboard.writeText(text).then(
@@ -71,12 +73,12 @@ export default function SetPopup({ pkg, mealLabel, onClose, onChoose }) {
             <div aria-live="polite">
               <h3>{menu.name}</h3>
               <p className={s.popPrice}>
-                {pkg.price ? `${money(pkg.price)} ${pkg.unit}` : "Liên hệ để biết giá"}
+                {pkg.price ? `${money(pkg.price)} ${pkg.unit}` : pkg.alaCarte ? "Gọi món lẻ" : "Liên hệ để biết giá"}
               </p>
               <ul>{menu.dishes.map((d) => <li key={d}>{d}</li>)}</ul>
             </div>
             <div className={s.popActions}>
-              <button type="button" className={s.btn} onClick={() => onChoose(pkg, index)}>Đặt {menu.name}</button>
+              <button type="button" className={s.btn} onClick={() => onChoose(pkg, index)}>{pkg.alaCarte ? "Đặt bàn" : `Đặt ${menu.name}`}</button>
               <a className={cx(s.btn, s.btnOutline)} href={info.zalo} target="_blank" rel="noopener noreferrer" onClick={ask}>
                 Hỏi qua Zalo
               </a>

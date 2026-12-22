@@ -8,6 +8,8 @@
 // image: ảnh thẻ; menu có image riêng thì popup dùng ảnh đó.
 // minGuests: số khách tối thiểu để đặt set.
 
+import { menu, outlets } from "./data";
+
 // CHƯA XÁC NHẬN: khung giờ ăn trưa nhà hàng nhận set trưa.
 export const lunchHours = { from: "10:30", to: "14:00", suggest: "11:30" };
 
@@ -106,10 +108,35 @@ export const setGroups = [
   },
 ];
 
+// BBQ và lẩu gọi món lẻ, chỉ hiện ở trang chủ. Tên, ảnh, món lấy từ data.js;
+// ở đây chỉ chọn nhóm món nào nằm trong popup nào.
+const alaCarteGroups = {
+  bbq: ["Bò Mỹ", "Heo, gà & hải sản", "Nấm", "Rau"],
+  lau: ["Bò Mỹ", "Heo, gà & hải sản", "Viên & đậu hủ", "Nấm", "Rau", "Tinh bột & món thêm"],
+};
+export const alaCarte = {
+  id: "bbq-lau",
+  title: "BBQ & Lẩu",
+  packages: outlets.map((o) => ({
+    id: o.id,
+    name: o.name,
+    image: o.image,
+    note: o.tagline,
+    alaCarte: true,
+    menus: alaCarteGroups[o.id].map((name) => ({
+      name,
+      dishes: menu.topping.find((g) => g.group === name).items.map((x) => x.name),
+    })),
+  })),
+};
+
 export const packages = setGroups.flatMap((g) => g.packages);
 
 // Mã lựa chọn dùng chung giữa thẻ set và form đặt bàn, ví dụ "party-250:0"
-export const choiceId = (pkg, index) => `${pkg.id}:${index}`;
+// BBQ và lẩu gọi lẻ thì mã chỉ là "bbq" hoặc "lau"
+export const choiceId = (pkg, index) => (pkg.alaCarte ? pkg.id : `${pkg.id}:${index}`);
+export const isChoice = (id) =>
+  alaCarte.packages.some((p) => p.id === id) || !!findChoice(id)?.menu;
 export const findChoice = (id) => {
   const [pkgId, index] = id.split(":");
   const pkg = packages.find((p) => p.id === pkgId);

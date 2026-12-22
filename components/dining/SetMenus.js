@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { info } from "./data";
-import { meals, setGroups, choiceId } from "./sets";
+import { info, illustrativePhotos } from "./data";
+import { meals, setGroups, alaCarte, choiceId } from "./sets";
 import SetPopup from "./SetPopup";
 import { cx, money } from "./util";
 import s from "./dining.module.css";
@@ -13,8 +13,11 @@ export default function SetMenus({ onChoose, onHome = false }) {
   const base = onHome ? "/am-thuc" : "";
   const [mealId, setMealId] = useState(meals[0].id);
   const [open, setOpen] = useState(null); // gói đang mở trong popup
-  const meal = meals.find((m) => m.id === mealId);
-  const groups = setGroups.filter((g) => g.meals.includes(mealId));
+  // Trang nhà hàng đã có khối BBQ & Lẩu riêng nên nút này chỉ cần ở trang chủ
+  const choices = onHome ? [...meals, { id: alaCarte.id, label: alaCarte.title }] : meals;
+  const isAlaCarte = mealId === alaCarte.id;
+  const mealLabel = isAlaCarte ? "" : meals.find((m) => m.id === mealId).label;
+  const groups = isAlaCarte ? [alaCarte] : setGroups.filter((g) => g.meals.includes(mealId));
 
   const choose = (pkg, index) => {
     setOpen(null);
@@ -34,13 +37,13 @@ export default function SetMenus({ onChoose, onHome = false }) {
         <div className={s.intro}>
           <div>
             {!onHome && <div className={s.eyebrow}>Set menu</div>}
-            <h2>Chọn set, khỏi lo gọi món.</h2>
+            <h2>{onHome ? "Chọn món cho bữa của bạn." : "Chọn set, khỏi lo gọi món."}</h2>
           </div>
-          <p>Chọn bữa, rồi bấm vào từng set để xem đủ món.</p>
+          <p>{onHome ? "Chọn bữa hoặc BBQ & Lẩu, rồi bấm vào thẻ để xem món." : "Chọn bữa, rồi bấm vào từng set để xem đủ món."}</p>
         </div>
 
-        <div className={s.mealSwitch} role="group" aria-label="Chọn bữa ăn">
-          {meals.map((m) => (
+        <div className={cx(s.mealSwitch, onHome && s.mealSwitchThree)} role="group" aria-label={onHome ? "Chọn bữa ăn hoặc BBQ & Lẩu" : "Chọn bữa ăn"}>
+          {choices.map((m) => (
             <button
               type="button"
               key={m.id}
@@ -61,16 +64,16 @@ export default function SetMenus({ onChoose, onHome = false }) {
                 <button type="button" className={s.setCard} key={p.id} onClick={() => setOpen(p)} aria-haspopup="dialog">
                   <span className={s.setImg}>
                     <img src={p.image} alt="" loading="lazy" width="600" height="400" />
-                    <span className={s.setCount}>{p.menus.length} menu</span>
+                    <span className={s.setCount}>{p.menus.length} {p.alaCarte ? "nhóm món" : "menu"}</span>
                   </span>
                   <span className={s.setBody}>
                     <b>{p.name}</b>
                     <span className={s.setNote}>{p.note}</span>
                     <span className={s.setCardFoot}>
                       <span className={s.setPrice}>
-                        {p.price ? <>{money(p.price)} <small>{p.unit}</small></> : <small>Liên hệ để biết giá</small>}
+                        {p.price ? <>{money(p.price)} <small>{p.unit}</small></> : <small>{p.alaCarte ? "Gọi món lẻ" : "Liên hệ để biết giá"}</small>}
                       </span>
-                      <span className={s.textLink}>Xem menu</span>
+                      <span className={s.textLink}>{p.alaCarte ? "Xem món" : "Xem menu"}</span>
                     </span>
                   </span>
                 </button>
@@ -82,11 +85,12 @@ export default function SetMenus({ onChoose, onHome = false }) {
         <p className={s.setFoot}>
           Muốn gọi món nướng hoặc lẩu riêng, <a href={`${base}#thuc-don`}>xem thực đơn</a>. Cần tư vấn, gọi{" "}
           <a href={info.phoneHref}>{info.phone}</a>.
+          {isAlaCarte && illustrativePhotos && " Ảnh BBQ và lẩu là ảnh minh họa."}
         </p>
       </div>
 
       {open && (
-        <SetPopup pkg={open} mealLabel={meal.label} onClose={() => setOpen(null)} onChoose={choose} />
+        <SetPopup pkg={open} mealLabel={mealLabel} onClose={() => setOpen(null)} onChoose={choose} />
       )}
     </section>
   );
