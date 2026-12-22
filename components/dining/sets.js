@@ -1,5 +1,5 @@
-// Set menu theo file "Diamond-House-Menu-V2.pdf"; set nướng 4 và 6 người theo
-// file "LẨU NƯỚNG TỨ XUYÊN.xlsx". Sửa món, giá tại đây.
+// Set menu theo file "Diamond-House-Menu-V2.pdf"; set nướng và set lẩu
+// theo file "THỰC ĐƠN LẨU NƯỚNG.xlsx". Sửa món, giá tại đây.
 //
 // Tên tiếng Anh của từng món khai báo một lần trong bảng en, các set chỉ ghi
 // tên tiếng Việt. Thêm món mới thì thêm vào bảng en trước.
@@ -50,7 +50,11 @@ export const en = {
   "Bắp bò Mỹ": "US beef shank",
   "Lá sách bò": "Beef omasum",
   "Thanh cua": "Crab sticks",
-  "Cá viên chiên": "Fried fish balls",
+  "Cá viên": "Fish balls",
+  "Bò viên": "Beef balls",
+  "Túi phúc": "Stuffed tofu pouches",
+  "Đậu hũ phô mai": "Cheese tofu",
+  "Tôm phỉ thúy": "Jade shrimp",
   "Gỏi bò bóp thấu": "Vietnamese beef salad",
   "Mực xào sa tế": "Squid stir-fried with chili paste",
   "Chả giò hải sản": "Crispy seafood spring rolls",
@@ -106,29 +110,44 @@ export const setMenus = [
     ],
   },
   {
-    id: "nuong-lau",
-    title: "Nướng & Lẩu",
-    subtitle: "Grill & hot pot",
+    id: "nuong",
+    title: "Nướng",
+    subtitle: "Grill sets",
     note: "",
-    unit: "/ 2 người",
+    unit: "",
     rows: [
       {
         sets: [
-          set("Nướng 01", 400000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Xúc xích", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"]),
-          set("Nướng 02", 500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Xúc xích", "Kim chi", "Bạch tuộc", "Tôm", "Rau ăn kèm", "Salad dầu giấm"]),
-          set("Lẩu hai ngăn", 550000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Đậu hũ ky", "Ba chỉ bò Mỹ", "Bắp bò Mỹ", "Lá sách bò", "Thanh cua", "Cá viên chiên"]),
+          set("Nướng 01", 400000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Xúc xích", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 2 người"),
+          set("Nướng 02", 500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Cánh gà", "Bạch tuộc", "Tôm", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 2 người"),
         ],
       },
       {
         sets: [
-          set("Nướng 03", 800000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
-          set("Nướng 04", 1000000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
+          set("Nướng 03", 800000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
+          set("Nướng 04", 1000000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Rau ăn kèm", "Salad dầu giấm"], "/ 4 người"),
         ],
       },
       {
         sets: [
-          set("Nướng 05", 1200000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
-          set("Nướng 06", 1500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Kim chi", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
+          set("Nướng 05", 1200000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
+          set("Nướng 06", 1500000, ["Cơm chiên bò kim chi", "Ba chỉ bò Mỹ cuộn nấm", "Gù bò Mỹ", "Ba chỉ heo", "Nạc nọng heo", "Cánh gà", "Bạch tuộc", "Tôm", "Sò nướng", "Rau ăn kèm", "Salad dầu giấm"], "/ 6 người"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "lau",
+    title: "Lẩu",
+    subtitle: "Sichuan dual-broth hot pot",
+    note: "",
+    unit: "",
+    rows: [
+      {
+        sets: [
+          set("Lẩu 01", 550000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Bắp bò Mỹ", "Gù bò Mỹ", "Ba chỉ bò Mỹ", "Cá viên", "Đậu hũ ky", "Thanh cua"], "/ 2–3 khách"),
+          set("Lẩu 02", 850000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Bắp bò Mỹ", "Gù bò Mỹ", "Ba chỉ bò Mỹ", "Bò viên", "Đậu hũ ky", "Thanh cua", "Túi phúc", "Đậu hũ phô mai"], "/ 3–4 khách"),
+          set("Lẩu 03", 1200000, ["Nước lẩu 2 ngăn", "Nấm thập cẩm", "Rau thập cẩm", "Miến / Mì", "Bắp bò Mỹ", "Lá sách bò", "Ba chỉ bò Mỹ", "Gù bò Mỹ", "Đậu hũ ky", "Đậu hũ phô mai", "Bạch tuộc", "Bò viên", "Cá viên", "Tôm phỉ thúy", "Túi phúc"], "/ 4–6 khách"),
         ],
       },
     ],

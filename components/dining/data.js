@@ -45,7 +45,7 @@ export const outlets = [
     tagline: "Nồi hai ngăn: một ngăn cay tê Tứ Xuyên, một ngăn nước thanh.",
     image: "/images/dining/lau.webp",
     highlights: [
-      "Set lẩu cho 2 người",
+      "Ba set lẩu cho nhóm từ 2 đến 6 khách",
       "Năm cấp cay, từ nhẹ đến đặc biệt",
       "Bò Mỹ, hải sản, viên, rau và nấm nhúng lẩu",
     ],
