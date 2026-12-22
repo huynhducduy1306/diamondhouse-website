@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Header from "./Header";
+import SetMenus from "./SetMenus";
 import MenuList from "./MenuList";
 import Booking from "./Booking";
 import { info, outlets, illustrativePhotos } from "./data";
@@ -10,6 +11,7 @@ import s from "./dining.module.css";
 
 export default function Dining() {
   const [tab, setTab] = useState("topping");
+  const [choice, setChoice] = useState("both"); // món hoặc set đang chọn trong form
   const [toast, setToast] = useState("");
   const timer = useRef(null);
 
@@ -88,9 +90,11 @@ export default function Dining() {
           </div>
         </section>
 
+        <SetMenus onChoose={setChoice} notify={notify} />
+
         <MenuList tab={tab} setTab={setTab} />
 
-        <Booking notify={notify} />
+        <Booking choice={choice} setChoice={setChoice} notify={notify} />
       </main>
 
       <footer className={s.footer}>
@@ -101,6 +105,7 @@ export default function Dining() {
           </a>
           <p>© 2026 Diamond House Resort</p>
           <div className={s.footerLinks}>
+            <a href="#set-menu">Set menu</a>
             <a href="#thuc-don">Thực đơn</a>
             <a href="#dat-ban">Đặt bàn</a>
             <a href="/">Về trang resort</a>

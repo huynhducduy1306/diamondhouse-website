@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { info, notes } from "./data";
-import { cx } from "./util";
+import { setGroups, choiceId, findChoice, lunchHours } from "./sets";
+import { cx, money } from "./util";
 import s from "./dining.module.css";
 
 // Website chưa có backend: form soạn sẵn nội dung để khách tự gửi qua Zalo hoặc email.
@@ -13,9 +14,9 @@ const types = { both: "BBQ & Lẩu, tư vấn giúp", bbq: "BBQ nướng", lau: 
 const nowVN = () =>
   new Date().toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).slice(0, 16);
 
-export default function Booking({ notify }) {
+export default function Booking({ choice, setChoice, notify }) {
   const [form, setForm] = useState({
-    name: "", phone: "", date: "", time: "18:30", guests: "4", room: "", type: "both", note: "",
+    name: "", phone: "", date: "", time: "18:30", guests: "4", room: "", note: "",
   });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
@@ -34,6 +35,21 @@ export default function Booking({ notify }) {
     if (message) textRef.current?.scrollIntoView({ block: "center" });
   }, [message]);
 
+  const picked = findChoice(choice); // null khi khách gọi món lẻ
+  const lunchOnly = !!picked?.pkg.lunchOnly;
+  const openTime = lunchOnly ? lunchHours.from : info.openTime;
+  const lastTime = lunchOnly ? lunchHours.to : info.lastOrderTime;
+
+  // Chọn set trưa mà giờ đang để buổi tối thì chuyển sang giờ trưa
+  useEffect(() => {
+    setMessage("");
+    setErrors({});
+    if (lunchOnly)
+      setForm((f) =>
+        f.time >= lunchHours.from && f.time <= lunchHours.to ? f : { ...f, time: lunchHours.suggest }
+      );
+  }, [choice, lunchOnly]);
+
   const set = (key) => (e) => {
     setMessage("");
     setErrors((x) => ({ ...x, [key]: undefined }));
@@ -49,10 +65,12 @@ export default function Booking({ notify }) {
     if (!/^[+0-9() .-]+$/.test(form.phone.trim()) || digits.length < 9 || digits.length > 15)
       e.phone = "Nhập số điện thoại hợp lệ, ví dụ 0912 345 678.";
     if (!form.date || form.date < today) e.date = "Chọn ngày từ hôm nay trở đi.";
-    if (!form.time || form.time < info.openTime || form.time > info.lastOrderTime)
-      e.time = `Chọn giờ từ ${info.openTime} đến ${info.lastOrderTime}.`;
+    if (!form.time || form.time < openTime || form.time > lastTime)
+      e.time = `${lunchOnly ? "Set này phục vụ bữa trưa. " : ""}Chọn giờ từ ${openTime} đến ${lastTime}.`;
     else if (form.date === today && form.time <= now) e.time = "Giờ này đã qua, chọn giờ khác.";
     if (!Number.isInteger(guests) || guests < 1 || guests > 100) e.guests = "Số khách từ 1 đến 100.";
+    else if (picked && guests < picked.pkg.minGuests)
+      e.guests = `Set này áp dụng từ ${picked.pkg.minGuests} khách.`;
     return e;
   };
 
@@ -74,7 +92,13 @@ export default function Booking({ notify }) {
         `Giờ đến: ${form.time}`,
         `Số khách: ${form.guests}`,
         form.room.trim() && `Phòng đang ở: ${form.room.trim()}`,
-        `Trải nghiệm: ${types[form.type]}`,
+        ...(picked
+          ? [
+              `Set menu: ${picked.pkg.name}, ${picked.menu.name}`,
+              `Giá: ${picked.pkg.price ? `${money(picked.pkg.price)} ${picked.pkg.unit}`.trim() : "nhờ nhà hàng báo giá"}`,
+              `Món: ${picked.menu.dishes.join(", ")}`,
+            ]
+          : [`Trải nghiệm: ${types[choice]}`]),
         form.note.trim() && `Yêu cầu: ${form.note.trim()}`,
       ].filter(Boolean).join("\n")
     );
@@ -136,13 +160,24 @@ export default function Booking({ notify }) {
               {field("name", "Họ và tên *", { autoComplete: "name", maxLength: 80 })}
               {field("phone", "Số điện thoại *", { type: "tel", autoComplete: "tel", maxLength: 20 })}
               {field("date", "Ngày đến *", { type: "date", min: minDate })}
-              {field("time", "Giờ đến *", { type: "time", min: info.openTime, max: info.lastOrderTime })}
+              {field("time", "Giờ đến *", { type: "time", min: openTime, max: lastTime })}
               {field("guests", "Số khách *", { type: "number", min: 1, max: 100 })}
               {field("room", "Số phòng (nếu đang ở resort)", { maxLength: 20 })}
               <div className={cx(s.field, s.wide)}>
-                <label htmlFor="bk-type">Trải nghiệm</label>
-                <select id="bk-type" value={form.type} onChange={set("type")}>
-                  {Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <label htmlFor="bk-type">Món hoặc set menu</label>
+                <select id="bk-type" value={choice} onChange={(e) => setChoice(e.target.value)}>
+                  <optgroup label="Gọi món">
+                    {Object.entries(types).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </optgroup>
+                  {setGroups.map((g) => (
+                    <optgroup label={g.label} key={g.id}>
+                      {g.packages.flatMap((p) =>
+                        p.menus.map((m, i) => (
+                          <option key={choiceId(p, i)} value={choiceId(p, i)}>{p.name}, {m.name}</option>
+                        ))
+                      )}
+                    </optgroup>
+                  ))}
                 </select>
               </div>
               <div className={cx(s.field, s.wide)}>
