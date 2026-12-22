@@ -3,25 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Header from "./Header";
 import MenuList from "./MenuList";
-import PotBuilder from "./PotBuilder";
 import Booking from "./Booking";
-import { info, outlets, menu, showPrices, illustrativePhotos } from "./data";
-import { money, cx } from "./util";
+import { info, outlets, illustrativePhotos } from "./data";
+import { cx } from "./util";
 import s from "./dining.module.css";
-
-const sets = menu.set.flatMap((g) => g.items).filter((x) => x.name.startsWith("Set"));
-const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-
-// "Như set 1, thêm ..." được trải ra thành danh sách đầy đủ
-const dishes = (x) => {
-  const list = x.desc.split(", ");
-  return (list[0] === "Như set 1" ? [...list.slice(1), ...sets[0].desc.split(", ")] : list).map(capital);
-};
 
 export default function Dining() {
   const [tab, setTab] = useState("topping");
-  // Lựa chọn từ nồi lẩu hoặc set, chuyển vào form đặt bàn
-  const [pick, setPick] = useState(null);
   const [toast, setToast] = useState("");
   const timer = useRef(null);
 
@@ -31,12 +19,6 @@ export default function Dining() {
     setToast(text);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(""), 2800);
-  };
-
-  const choose = (text, type, guests) => {
-    setPick({ text, type, guests });
-    document.getElementById("dat-ban").scrollIntoView();
-    notify("Đã thêm lựa chọn vào form đặt bàn");
   };
 
   return (
@@ -96,11 +78,9 @@ export default function Dining() {
                     <h3>{o.name}</h3>
                     <p>{o.tagline}</p>
                     <ul>{o.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
-                    {o.id === "lau" ? (
-                      <a className={s.textLink} href="#chon-lau">Thiết kế nồi lẩu</a>
-                    ) : (
-                      <a className={s.textLink} href="#thuc-don" onClick={() => setTab("topping")}>Xem món nướng</a>
-                    )}
+                    <a className={s.textLink} href="#thuc-don" onClick={() => setTab("topping")}>
+                      {o.id === "lau" ? "Xem món nhúng lẩu" : "Xem món nướng"}
+                    </a>
                   </div>
                 </article>
               ))}
@@ -109,38 +89,8 @@ export default function Dining() {
         </section>
 
         <MenuList tab={tab} setTab={setTab} />
-        <PotBuilder onChoose={choose} />
 
-        <section className={s.section} id="set">
-          <div className={s.wrap}>
-            <div className={s.intro}>
-              <div>
-                <div className={s.eyebrow}>Set dùng chung</div>
-                <h2>Sum vầy quanh bàn.</h2>
-              </div>
-              <p>Ba set cho hai người. Nhóm đông hơn có thể gọi thêm món lẻ hoặc ghi yêu cầu khi đặt bàn.</p>
-            </div>
-            <div className={s.sets}>
-              {sets.map((x) => (
-                <article className={s.set} key={x.name}>
-                  <span className={s.setPeople}>2 người</span>
-                  <h3>{x.name}</h3>
-                  <ul>{dishes(x).map((d) => <li key={d}>{d}</li>)}</ul>
-                  {showPrices && <div className={s.setPrice}>{money(x.price)} <small>/ set</small></div>}
-                  <button
-                    type="button"
-                    className={cx(s.btn, s.btnOutline)}
-                    onClick={() => choose(`${x.name} (2 người)`, x.name.includes("lẩu") ? "lau" : "bbq", 2)}
-                  >
-                    Chọn set này
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <Booking pick={pick} notify={notify} />
+        <Booking notify={notify} />
       </main>
 
       <footer className={s.footer}>

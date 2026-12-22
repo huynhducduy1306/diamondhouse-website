@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { menu, menuTabs, showPrices } from "./data";
+import { menu, menuTabs, showPrices, showUnits } from "./data";
 import { money, plain } from "./util";
 import s from "./dining.module.css";
 
@@ -61,10 +61,10 @@ export default function MenuList({ tab, setTab }) {
                     <b>{x.name}</b>
                     {x.desc && <p>{x.desc}</p>}
                   </div>
-                  {(x.unit || showPrices) && (
+                  {((showUnits && x.unit) || showPrices) && (
                     <div className={s.menuSide}>
                       {showPrices && <span className={s.menuPrice}>{money(x.price)}</span>}
-                      {x.unit && <small>{x.unit}</small>}
+                      {showUnits && x.unit && <small>{x.unit}</small>}
                     </div>
                   )}
                 </li>

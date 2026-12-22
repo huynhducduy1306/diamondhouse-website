@@ -8,13 +8,12 @@ import s from "./dining.module.css";
 // Website chưa có backend: form soạn sẵn nội dung để khách tự gửi qua Zalo hoặc email.
 
 const types = { both: "BBQ & Lẩu, tư vấn giúp", bbq: "BBQ nướng", lau: "Lẩu Tứ Xuyên" };
-const PICK = "Đã chọn: ";
 
 // Ngày giờ hiện tại theo giờ Việt Nam, dạng "2026-12-22 18:30"
 const nowVN = () =>
   new Date().toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).slice(0, 16);
 
-export default function Booking({ pick, notify }) {
+export default function Booking({ notify }) {
   const [form, setForm] = useState({
     name: "", phone: "", date: "", time: "18:30", guests: "4", room: "", type: "both", note: "",
   });
@@ -30,17 +29,6 @@ export default function Booking({ pick, notify }) {
     setMinDate(today);
     setForm((f) => ({ ...f, date: f.date || today }));
   }, []);
-
-  useEffect(() => {
-    if (!pick) return;
-    setMessage("");
-    setForm((f) => ({
-      ...f,
-      type: pick.type,
-      guests: pick.guests ? String(pick.guests) : f.guests,
-      note: [PICK + pick.text, ...f.note.split("\n").filter((l) => l && !l.startsWith(PICK))].join("\n"),
-    }));
-  }, [pick]);
 
   useEffect(() => {
     if (message) textRef.current?.scrollIntoView({ block: "center" });

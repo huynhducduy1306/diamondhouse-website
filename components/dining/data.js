@@ -28,6 +28,9 @@ export const info = {
 // Đổi thành true để hiện giá trong thực đơn.
 export const showPrices = false;
 
+// Đổi thành true để hiện định lượng (180g, 1 phần...) cạnh tên món.
+export const showUnits = false;
+
 export const outlets = [
   {
     id: "bbq",
@@ -51,32 +54,6 @@ export const outlets = [
       "Bò Mỹ, hải sản, viên, rau và nấm nhúng lẩu",
     ],
   },
-];
-
-// Nồi lẩu theo menu chính thức: Nước lẩu Tứ Xuyên 2 ngăn.
-// CHƯA XÁC NHẬN: ngăn thứ hai là nước gì (đang ghi "Nước thanh").
-export const pots = [
-  { id: "twin", name: "Nồi 2 ngăn", desc: "Một nồi, hai vị" },
-];
-
-export const broths = [
-  { id: "spicy", name: "Cay Tứ Xuyên", desc: "Bơ bò, ớt khô, tiêu hoa", color: "#B3232C", spicy: true },
-  { id: "clear", name: "Nước thanh", desc: "Ngọt dịu, không cay", color: "#E2C46A", spicy: false },
-];
-
-// Món gợi ý ở bước "Món nhúng thêm". Tên phải trùng với tên trong thực đơn bên dưới.
-export const potToppings = [
-  "Ba chỉ bò Mỹ", "Bắp bò Mỹ", "Tôm", "Bạch tuộc",
-  "Cá viên", "Nấm thập cẩm", "Rau thập cẩm", "Miến",
-];
-
-// Cấp cay: theo phiếu mục 5.3.
-export const spiceLevels = [
-  { level: 1, name: "Nhẹ" },
-  { level: 2, name: "Vừa" },
-  { level: 3, name: "Cay" },
-  { level: 4, name: "Rất cay" },
-  { level: 5, name: "Đặc biệt" },
 ];
 
 // Thực đơn theo menu chính thức (12/2026). Giá tính bằng đồng, đã gồm VAT.

@@ -39,8 +39,8 @@ public/
 
 ## Trang nhà hàng (/am-thuc)
 
-- Món, set, giờ phục vụ, nước lẩu nằm trong `components/dining/data.js`.
-- Đổi `showPrices` thành `true` để hiện giá.
+- Món, set, giờ phục vụ nằm trong `components/dining/data.js`.
+- Đổi `showPrices` thành `true` để hiện giá, `showUnits` để hiện định lượng.
 - Ảnh trong `public/images/dining/` là ảnh minh họa; thay bằng ảnh thật rồi đổi `illustrativePhotos` thành `false`.
 - Form đặt bàn chưa có backend: khách tự gửi nội dung qua Zalo hoặc email.
 - Style nằm riêng trong `components/dining/dining.module.css`.

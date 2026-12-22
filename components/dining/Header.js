@@ -7,8 +7,6 @@ import s from "./dining.module.css";
 const links = [
   ["#am-thuc", "Ẩm thực"],
   ["#thuc-don", "Thực đơn"],
-  ["#chon-lau", "Tự chọn lẩu"],
-  ["#set", "Set 2 người"],
   ["/", "Resort"],
 ];
 
