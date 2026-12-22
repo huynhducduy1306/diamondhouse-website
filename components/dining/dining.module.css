@@ -59,7 +59,7 @@
 
 /* Hero */
 .hero { min-height: 650px; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; background: #201614; color: #fff; }
-.heroImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; z-index: -2; }
+.heroImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; z-index: -2; }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(90deg, #1e1512f5 0%, #1e1512d9 27%, #1e15126c 54%, #140c090f 90%), linear-gradient(0deg, #1c120c70, transparent 30%);
@@ -164,7 +164,7 @@
   .navLinks a { font-size: 16px; padding: 13px 9px; border-bottom: 1px solid #ffffff17; }
   .hero { min-height: 620px; align-items: flex-end; }
   .heroImg { height: 68%; object-position: center top; }
-  .hero::after { background: linear-gradient(0deg, #201614 36%, #201614e0 58%, #20161426 80%); }
+  .hero::after { background: linear-gradient(0deg, #201614 32%, #201614d9 48%, #20161433 80%); }
   .heroInner { padding: 220px 0 58px; }
   .page h1 { font-size: clamp(46px, 14.5vw, 60px); margin: 13px 0 17px; }
   .hero p { font-size: 15px; margin-bottom: 23px; }

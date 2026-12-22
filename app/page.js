@@ -146,7 +146,10 @@ export default function Home() {
 
         {/* DINING */}
         <section id="dining" className="feature">
-          <Img name="restaurant-house" alt="Nhà hàng Diamond House lúc lên đèn" className="feature-img" sizes="100vw" />
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/images/dining/hero-sm.webp" />
+            <img src="/images/dining/hero.webp" alt="Lẩu Tứ Xuyên hai ngăn và bếp nướng BBQ" className="feature-img" loading="lazy" />
+          </picture>
           <div className="feature-shade" />
           <div className="wrap feature-inner reveal">
             <div className="eyebrow light">Ẩm thực</div>
