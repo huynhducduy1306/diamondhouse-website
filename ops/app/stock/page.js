@@ -1,10 +1,36 @@
 "use client";
 
 import TopBar from "../TopBar";
-import { useStaffState, money } from "@/lib/client";
+import { useState } from "react";
+import { useStaffState, money, act } from "@/lib/client";
 
 const fmt = (n, unit) => (unit === "ml" ? `${(n / 1000).toLocaleString("vi-VN")} L` : unit === "g" ? `${(n / 1000).toLocaleString("vi-VN")} kg` : `${n} ${unit}`);
 const METHOD = { cash: "Tiền mặt", transfer: "Chuyển khoản" };
+
+function NewDay({ day, online }) {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    if (!confirm("Bắt đầu ngày mới? Kho cấp phát lại từ đầu, bỏ hết trạng thái hết món, xóa phiếu in.")) return;
+    setBusy(true);
+    try {
+      await act("rollDay");
+      setMsg("Đã bắt đầu ngày mới.");
+    } catch (e) {
+      setMsg(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <span className="muted small">Số liệu ngày {day || "—"}. Hệ thống tự sang ngày mới lúc 4 giờ sáng.</span>
+      <button className="btn sm ghost" disabled={!online || busy} onClick={go}>Bắt đầu ngày mới ngay</button>
+      <a className="btn sm ghost" href="/ma-qr" target="_blank" rel="noreferrer">In mã QR các bàn</a>
+      {msg && <span className="small">{msg}</span>}
+    </div>
+  );
+}
 
 export default function StockPage() {
   const { data, online } = useStaffState();
@@ -15,7 +41,8 @@ export default function StockPage() {
     <div className="app">
       <TopBar title="Kho ngày hôm nay" me={data.me} online={online} />
       <main className="main" style={{ display: "grid", gap: 20 }}>
-        <p className="muted small">Còn bán được = Cấp phát − Đã bán − Đang giữ chỗ − Hao hụt. Số cấp phát nhập ở Web Quản lý (bước sau); bản demo dùng số mẫu.</p>
+        <NewDay day={data.day} online={online} />
+        <p className="muted small">Còn bán được = Cấp phát − Đã bán − Đang giữ chỗ − Hao hụt. Số cấp phát đang là số mẫu trong lib/seed.js.</p>
         <div className="tablewrap">
           <table>
             <thead>

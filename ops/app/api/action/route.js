@@ -1,5 +1,6 @@
 import { getStore, currentStaffId, handle } from "@/lib/server";
 import { OpsError } from "@/lib/store";
+import { vnDay } from "@/lib/persist";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export async function POST(req) {
       requestPayment: () => st.requestPayment(staffId, body.tableId),
       pay: () => st.pay(staffId, body.tableId, { method: body.method }),
       cleaned: () => st.markCleaned(staffId, body.tableId),
-      printed: () => st.markPrinted(body.jobId),
+      printed: () => st.markPrinted(staffId, body.jobId),
+      rollDay: () => st.rollDay(vnDay(), staffId),
     }[body.type];
     if (!a) throw new OpsError("INVALID", "Thao tác không hợp lệ.");
     const result = a();

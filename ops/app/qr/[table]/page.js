@@ -32,7 +32,7 @@ export default function QrMenu({ params }) {
     return [
       has("lau") && { id: "lau", label: "Lẩu Tứ Xuyên" },
       has("bbq") && { id: "bbq", label: "Set nướng" },
-      has("group") && { id: "group", label: "Set đoàn" },
+      has("lunch") && { id: "lunch", label: "Cơm trưa" },
       has("topping") && { id: "topping", label: "Topping" },
       has("dish") && { id: "dish", label: "Món ăn" },
       { id: "drink", label: "Đồ uống" },
@@ -121,7 +121,7 @@ export default function QrMenu({ params }) {
           <div className="opts">
             {Object.entries(data.pots).map(([k, p]) => (
               <button key={k} className={pot.pot === k ? "on" : ""} onClick={() => setPot((s) => ({ ...s, pot: k }))}>
-                {p.name} · {money(p.price)}
+                {p.name}{p.guests ? ` (${p.guests})` : ""} · {money(p.price)}
               </button>
             ))}
           </div>

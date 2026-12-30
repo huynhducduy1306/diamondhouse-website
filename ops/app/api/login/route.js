@@ -1,13 +1,28 @@
 import { NextResponse } from "next/server";
 import { getStore, STAFF_COOKIE } from "@/lib/server";
+import { checkPin, makeToken, COOKIE_MAX_AGE, tooManyFails, noteFail } from "@/lib/auth";
 
-// Demo: chọn tài khoản là đăng nhập, chưa có mật khẩu/PIN.
+export const dynamic = "force-dynamic";
+
 export async function POST(req) {
-  const { staffId } = await req.json().catch(() => ({}));
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
+  if (tooManyFails(ip)) return NextResponse.json({ error: "Sai PIN quá nhiều lần. Thử lại sau 10 phút." }, { status: 429 });
+  const { staffId, pin } = await req.json().catch(() => ({}));
   const person = getStore().staffList().find((p) => p.id === staffId);
   if (!person) return NextResponse.json({ error: "Không có tài khoản này." }, { status: 400 });
+  const err = checkPin(person.role, pin);
+  if (err) {
+    noteFail(ip);
+    return NextResponse.json({ error: err }, { status: 401 });
+  }
   const res = NextResponse.json({ ok: true, me: person });
-  res.cookies.set(STAFF_COOKIE, person.id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 14 });
+  res.cookies.set(STAFF_COOKIE, makeToken(person.id), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: COOKIE_MAX_AGE,
+  });
   return res;
 }
 

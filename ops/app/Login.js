@@ -3,17 +3,30 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const ROLE = { waiter: "Waiter", kitchen: "Bếp", manager: "Quản lý ca" };
+const ROLE = { waiter: "Phục vụ", kitchen: "Bếp", manager: "Quản lý" };
 const HOME = { waiter: "/waiter", kitchen: "/kitchen", manager: "/waiter" };
 
-export default function Login({ staff, tables }) {
+export default function Login({ staff, tables, needPin }) {
   const router = useRouter();
   const [err, setErr] = useState("");
-  const login = async (p) => {
-    const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ staffId: p.id }) });
-    if (!r.ok) return setErr((await r.json()).error);
-    router.push(HOME[p.role]);
+  const [who, setWho] = useState(null);
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const login = async (p, code) => {
+    setErr("");
+    setBusy(true);
+    try {
+      const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ staffId: p.id, pin: code }) });
+      if (!r.ok) {
+        setPin("");
+        return setErr((await r.json().catch(() => ({}))).error || "Không đăng nhập được.");
+      }
+      router.push(HOME[p.role]);
+    } finally {
+      setBusy(false);
+    }
   };
+  const pick = (p) => (needPin ? (setWho(p), setPin(""), setErr("")) : login(p));
   return (
     <div className="app">
       <div className="top"><h1>Diamond House · Vận hành</h1></div>
@@ -23,7 +36,7 @@ export default function Login({ staff, tables }) {
             <h2 className="sec">Chọn người dùng</h2>
             <div className="who">
               {staff.map((p) => (
-                <button key={p.id} onClick={() => login(p)}>
+                <button key={p.id} className={who?.id === p.id ? "on" : ""} onClick={() => pick(p)}>
                   <b>{p.name}</b>
                   <span className="muted small">
                     {ROLE[p.role]}
@@ -32,10 +45,25 @@ export default function Login({ staff, tables }) {
                 </button>
               ))}
             </div>
+            {who && (
+              <form
+                className="pinform"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  login(who, pin);
+                }}
+              >
+                <label htmlFor="pin">Mã PIN của {who.name}</label>
+                <input id="pin" type="password" inputMode="numeric" autoComplete="off" autoFocus value={pin} onChange={(e) => setPin(e.target.value)} />
+                <button className="btn" disabled={busy || !pin}>Đăng nhập</button>
+              </form>
+            )}
             {err && <p className="err">{err}</p>}
-            <p className="muted small" style={{ marginTop: 10 }}>
-              Bản demo chưa có mật khẩu. Khi chạy thật mỗi người có mã PIN riêng.
-            </p>
+            {!needPin && (
+              <p className="muted small" style={{ marginTop: 10 }}>
+                Đang chạy trên máy, chưa đặt PIN nên không cần nhập. Bản chạy thật cần PIN.
+              </p>
+            )}
           </section>
           <section>
             <h2 className="sec">Menu QR của khách (mở trên điện thoại)</h2>

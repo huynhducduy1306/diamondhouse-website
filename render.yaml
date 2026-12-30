@@ -1,0 +1,32 @@
+# Render Blueprint cho Web Vận hành (thư mục ops/).
+# Website chính (diamondhouse.info) vẫn chạy trên Vercel, không nằm trong file này.
+# Hướng dẫn: ops/README.md, mục "Chạy thật trên Render".
+services:
+  - type: web
+    name: diamondhouse-vanhanh
+    runtime: node
+    region: singapore
+    # Cần gói trả phí: gói Free tự ngủ sau 15 phút và không gắn được ổ đĩa (mất đơn khi khởi động lại).
+    plan: starter
+    rootDir: ops
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: vanhanh-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATA_DIR
+        value: /var/data
+      - key: OPS_SECRET
+        generateValue: true
+      # Ba mã PIN do bạn tự đặt khi tạo dịch vụ trên Render (không ghi vào code).
+      - key: PIN_WAITER
+        sync: false
+      - key: PIN_KITCHEN
+        sync: false
+      - key: PIN_MANAGER
+        sync: false

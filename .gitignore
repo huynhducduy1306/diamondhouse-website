@@ -6,3 +6,6 @@ out
 
 # raw photo library (large)
 Image/
+
+# dữ liệu Web Vận hành khi chạy trên máy
+.data

@@ -56,3 +56,10 @@ Thư mục `Image/` (ảnh gốc từ Google Drive, ~7 GB) không được đưa
 ## Deploy
 
 Website chạy trên Render và tự deploy khi có commit mới trên nhánh `main` của GitHub.
+
+## Web Vận hành
+
+Thư mục `ops/` là app riêng cho nhân viên nhà hàng (khách gọi món bằng QR,
+phục vụ xác nhận, bếp ra món, trừ kho). App này chạy trên Render tại
+`vanhanh.diamondhouse.info`, cấu hình trong `render.yaml`. Website chính trên
+Vercel không bị ảnh hưởng. Xem `ops/README.md`.

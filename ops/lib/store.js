@@ -39,6 +39,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     clientKeys: new Map(),
     seq: 1,
     version: 1,
+    day: null, // ngày làm việc (YYYY-MM-DD, giờ Việt Nam) của số liệu kho
     listeners: new Set(),
   };
 
@@ -144,7 +145,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       const m = s.menu[r?.menuId];
       if (!m) fail("INVALID", "Có món không tồn tại.");
       if (m.outlet === "lau" && stove !== "induction") fail("INVALID", `${m.name} chỉ phục vụ ở bàn lẩu.`);
-      if (["bbq", "group"].includes(m.outlet) && stove !== "grill") fail("INVALID", `${m.name} chỉ phục vụ ở bàn nướng.`);
+      if (m.outlet === "bbq" && stove !== "grill") fail("INVALID", `${m.name} chỉ phục vụ ở bàn nướng.`);
       const qty = Number(r.qty);
       if (!Number.isInteger(qty) || qty < 1 || qty > 20) fail("INVALID", `Số lượng ${m.name} phải từ 1 đến 20.`);
       let options = {};
@@ -457,7 +458,8 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     bump();
   }
 
-  function markPrinted(jobId) {
+  function markPrinted(staffId, jobId) {
+    getStaff(staffId);
     const j = s.printJobs.find((x) => x.id === jobId);
     if (j && j.status === "QUEUED") {
       j.status = "PRINTED";
@@ -477,7 +479,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
 
   function menuView(stove) {
     return Object.values(s.menu)
-      .filter((m) => !stove || !["bbq", "group", "lau"].includes(m.outlet) || (m.outlet === "lau") === (stove === "induction"))
+      .filter((m) => !stove || !["bbq", "lau"].includes(m.outlet) || (m.outlet === "lau") === (stove === "induction"))
       .map((m) => ({
         id: m.id,
         name: m.name,
@@ -524,6 +526,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     return {
       version: s.version,
       now: now(),
+      day: s.day,
       me: p,
       config: s.config,
       zones: s.zones,
@@ -567,6 +570,71 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     };
   }
 
+  // ---------- lưu / khôi phục ----------
+  // Chỉ lưu phần thay đổi trong ngày; menu, nhân viên, nguyên liệu lấy lại từ seed
+  // nên sửa menu rồi deploy vẫn khôi phục được đơn đang mở.
+  function snapshot() {
+    return {
+      v: 1,
+      day: s.day,
+      seq: s.seq,
+      version: s.version,
+      tables: Object.fromEntries(Object.values(s.tables).map((t) => [t.id, { status: t.status, sessionId: t.sessionId }])),
+      stock: s.stock,
+      soldOut: [...s.soldOut],
+      sessions: s.sessions,
+      requests: s.requests,
+      items: s.items,
+      printJobs: s.printJobs,
+      bills: s.bills,
+      audit: s.audit.slice(-2000),
+      clientKeys: [...s.clientKeys],
+    };
+  }
+  function restore(snap) {
+    if (!snap || snap.v !== 1) return false;
+    const known = (i) => s.menu[i.menuId];
+    s.day = snap.day ?? null;
+    s.seq = snap.seq;
+    s.version = snap.version + 1;
+    for (const [id, t] of Object.entries(snap.tables || {})) if (s.tables[id]) Object.assign(s.tables[id], t);
+    for (const [id, k] of Object.entries(snap.stock || {})) if (s.stock[id]) s.stock[id] = k;
+    s.soldOut = new Set((snap.soldOut || []).filter((id) => s.menu[id]));
+    s.sessions = snap.sessions || {};
+    s.requests = (snap.requests || []).map((r) => ({ ...r, lines: (r.lines || []).filter(known) }));
+    s.items = (snap.items || []).filter(known);
+    s.printJobs = snap.printJobs || [];
+    s.bills = snap.bills || [];
+    s.audit = snap.audit || [];
+    s.clientKeys = new Map(snap.clientKeys || []);
+    return true;
+  }
+
+  // Ngày mới: cấp phát kho lại từ đầu, bỏ trạng thái "hết món", dọn đơn của các
+  // phiên đã đóng. Bàn đang phục vụ thì giữ nguyên. Hóa đơn giữ 60 ngày.
+  function rollDay(day, staffId) {
+    if (staffId) {
+      const p = getStaff(staffId);
+      if (p.role !== "manager") fail("FORBIDDEN", "Chỉ quản lý được bắt đầu ngày mới.");
+    }
+    const open = new Set(Object.values(s.tables).map((t) => t.sessionId).filter(Boolean));
+    if (staffId && open.size) fail("STATE", `Còn ${open.size} bàn đang phục vụ. Thanh toán hết rồi mới bắt đầu ngày mới.`);
+    for (const i of Object.values(s.ingredients)) s.stock[i.id] = { allocated: i.allocation, deducted: 0, reserved: 0, waste: 0 };
+    s.soldOut = new Set();
+    s.items = s.items.filter((i) => open.has(i.sessionId));
+    s.requests = s.requests.filter((r) => open.has(r.sessionId));
+    s.sessions = Object.fromEntries(Object.entries(s.sessions).filter(([id]) => open.has(id)));
+    s.printJobs = [];
+    s.clientKeys = new Map();
+    const keepFrom = now() - 60 * 24 * 3600 * 1000;
+    s.bills = s.bills.filter((b) => b.at >= keepFrom);
+    s.audit = s.audit.filter((a) => a.at >= keepFrom);
+    for (const t of Object.values(s.tables)) if (t.status === "CLEANING") t.status = "AVAILABLE";
+    s.day = day;
+    log(staffId || "system", "day.roll", { day });
+    bump();
+  }
+
   return {
     // thao tác
     openTable,
@@ -582,6 +650,10 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     pay,
     markCleaned,
     markPrinted,
+    rollDay,
+    snapshot,
+    restore,
+    day: () => s.day,
     // xem
     staffView,
     guestView,
