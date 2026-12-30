@@ -1,29 +1,16 @@
-import Nav from "../../components/Nav";
-import DiningHero from "../../components/dining/DiningHero";
-import Outlets from "../../components/dining/Outlets";
-import PotBuilder from "../../components/dining/PotBuilder";
-import MenuTabs from "../../components/dining/MenuTabs";
-import Notes from "../../components/dining/Notes";
-import Reservation from "../../components/dining/Reservation";
-import Footer from "../../components/Footer";
+import Dining from "../../components/dining/Dining";
 
 export const metadata = {
-  title: "Ẩm thực · BBQ & Lẩu Tứ Xuyên — Diamond House",
+  title: "BBQ & Lẩu Tứ Xuyên · Nhà hàng Diamond House, Mũi Né",
   description:
-    "BBQ nướng tại bàn và lẩu Tứ Xuyên trong khuôn viên Diamond House Resort, Mũi Né. Xem thực đơn và đặt bàn.",
+    "BBQ nướng tại bàn và lẩu Tứ Xuyên hai ngăn trong khuôn viên Diamond House Resort, Mũi Né. Xem thực đơn, set menu và đặt bàn.",
+  // Bản demo: chưa cho Google lập chỉ mục. Khi ra mắt, xóa dòng dưới và đổi link
+  // "Ẩm thực" trong lib/data.js từ "#dining" thành "/am-thuc".
+  robots: { index: false, follow: false },
 };
 
+export const viewport = { themeColor: "#241a17" };
+
 export default function DiningPage() {
-  return (
-    <>
-      <Nav />
-      <DiningHero />
-      <Outlets />
-      <PotBuilder />
-      <MenuTabs />
-      <Notes />
-      <Reservation />
-      <Footer />
-    </>
-  );
+  return <Dining />;
 }
