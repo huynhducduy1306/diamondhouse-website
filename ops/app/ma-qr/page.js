@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Mã QR các bàn" };
 
 // Trang in mã QR dán bàn: mỗi ô một bàn, in khổ A4 rồi cắt.
-// Địa chỉ trong mã lấy theo tên miền đang mở trang này (ví dụ vanhanh.diamondhouse.info),
+// Địa chỉ trong mã lấy theo tên miền đang mở trang này (ví dụ nhahang.diamondhouse.info),
 // nên in sau khi đã gắn tên miền chính thức.
 export default async function QrSheet() {
   const st = getStore();

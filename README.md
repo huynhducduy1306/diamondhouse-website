@@ -61,5 +61,5 @@ Website chạy trên Render và tự deploy khi có commit mới trên nhánh `m
 
 Thư mục `ops/` là app riêng cho nhân viên nhà hàng (khách gọi món bằng QR,
 phục vụ xác nhận, bếp ra món, trừ kho). App này chạy trên Render tại
-`vanhanh.diamondhouse.info`, cấu hình trong `render.yaml`. Website chính trên
+`nhahang.diamondhouse.info`, cấu hình trong `render.yaml`. Website chính trên
 Vercel không bị ảnh hưởng. Xem `ops/README.md`.

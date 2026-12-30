@@ -19,11 +19,11 @@ trong `render.yaml` ở thư mục gốc repo.
 4. Bấm **Apply**. Lần đầu build mất khoảng 3–5 phút. Xong sẽ có địa chỉ dạng
    `https://diamondhouse-vanhanh.onrender.com`.
 5. Gắn tên miền con: trong dịch vụ trên Render vào **Settings → Custom Domains →
-   Add**, nhập `vanhanh.diamondhouse.info`. Render hiện một bản ghi **CNAME**.
+   Add**, nhập `nhahang.diamondhouse.info`. Render hiện một bản ghi **CNAME**.
    Vào trang quản lý DNS ở nơi bạn thuê tên miền, thêm bản ghi đó
-   (Tên/Host: `vanhanh`, Giá trị: `diamondhouse-vanhanh.onrender.com`).
+   (Tên/Host: `nhahang`, Giá trị: `diamondhouse-vanhanh.onrender.com`).
    Vài phút đến vài giờ sau Render tự cấp https.
-6. Mở `https://vanhanh.diamondhouse.info`, đăng nhập **Quản lý** → **Kho ngày** →
+6. Mở `https://nhahang.diamondhouse.info`, đăng nhập **Quản lý** → **Kho ngày** →
    **In mã QR các bàn**. In khổ A4, cắt và dán lên từng bàn. In **sau** khi đã gắn
    tên miền, vì mã QR chứa địa chỉ của trang đang mở.
 
