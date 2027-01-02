@@ -42,6 +42,22 @@ test("khách gửi được ngay, bàn tự vào phục vụ; gửi sai thì kh�
   assert.equal(st.stockOf("canh_ga").reserved, 0, "chưa xác nhận thì chưa giữ kho");
 });
 
+test("in phiếu: chỉ một máy nhận được, in lại phải chủ động", () => {
+  const st = fresh();
+  const r = st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 1 }, { menuId: "dr_tiger_nau", qty: 2 }] }).request;
+  st.confirmRequest("w1", r.id);
+  const job = st._state.printJobs.at(-1);
+  assert.deepEqual(job.payload.lines.map((l) => l.self), [false, true], "nước đóng chai ghi rõ phục vụ lấy");
+  st.claimPrint("k1", job.id);
+  assert.throws(() => st.claimPrint("w1", job.id), { code: "STATE" });
+  st.markPrinted("k1", job.id);
+  assert.equal(job.status, "PRINTED");
+  assert.throws(() => st.claimPrint("k1", job.id), { code: "STATE" });
+  st.claimPrint("k1", job.id, true);
+  assert.equal(job.status, "PRINTING");
+  assert.throws(() => st.claimPrint(null, job.id), { code: "AUTH" });
+});
+
 test("trả bàn về trống: chỉ khi không còn yêu cầu chờ và không có món", () => {
   const st = fresh();
   const send = () => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 1 }] }).request;
@@ -84,12 +100,12 @@ test("chống gửi trùng: cùng mã chỉ tạo một yêu cầu", () => {
 
 test("hai waiter xác nhận phần cuối: chỉ một người được, món tự báo hết", () => {
   const st = fresh();
-  st.openTable("w2", "L01");
-  st.openTable("w2", "L02");
+  st.openTable("w1", "L01");
+  st.openTable("w1", "L02");
   // Lá sách cấp 300g, mỗi đĩa 120g → đủ 2 đĩa.
   const r1 = st.submitRequest("L01", { clientKey: key(), lines: [{ menuId: "tp_la_sach", qty: 2 }] }).request;
   const r2 = st.submitRequest("L02", { clientKey: key(), lines: [{ menuId: "tp_la_sach", qty: 1 }] }).request;
-  st.confirmRequest("w2", r1.id);
+  st.confirmRequest("w1", r1.id);
   assert.throws(() => st.confirmRequest("m1", r2.id), { code: "SOLD_OUT" });
   assert.equal(r2.status, "REQUESTED", "yêu cầu bị chặn vẫn chờ waiter bỏ món");
   assert.equal(st.guestView("L03").menu.find((m) => m.id === "tp_la_sach").out, true);
@@ -98,14 +114,14 @@ test("hai waiter xác nhận phần cuối: chỉ một người được, món 
 
 test("waiter bỏ bớt món đã hết rồi xác nhận phần còn lại", () => {
   const st = fresh();
-  st.openTable("w2", "L01");
+  st.openTable("w1", "L01");
   st.setSoldOut("k1", "tp_heo_baroi", true);
   // Khách gửi trước khi trạm báo hết → gửi được; xác nhận sẽ bị chặn.
   st.setSoldOut("k1", "tp_heo_baroi", false);
   const r = st.submitRequest("L01", { clientKey: key(), lines: [{ menuId: "tp_bo_bachi", qty: 1 }, { menuId: "tp_heo_baroi", qty: 1 }] }).request;
   st.setSoldOut("k1", "tp_heo_baroi", true);
-  assert.throws(() => st.confirmRequest("w2", r.id), { code: "SOLD_OUT" });
-  st.confirmRequest("w2", r.id, { drop: [1] });
+  assert.throws(() => st.confirmRequest("w1", r.id), { code: "SOLD_OUT" });
+  st.confirmRequest("w1", r.id, { drop: [1] });
   assert.equal(r.status, "CONFIRMED");
   assert.deepEqual(r.dropped, ["Ba rọi heo"]);
   assert.equal(st._state.items.length, 1);
@@ -114,8 +130,8 @@ test("waiter bỏ bớt món đã hết rồi xác nhận phần còn lại", ()
 test("waiter phục vụ cả hai khu; một Bếp làm cả món ăn và nước pha chế", () => {
   const st = fresh();
   st.openTable("w1", "L01");
-  st.openTable("w2", "B02");
-  assert.equal(st.staffView("w2").tables.length, 40);
+  st.openTable("w1", "B02");
+  assert.equal(st.staffView("w1").tables.length, 40);
   st.openTable("w1", "B01");
   const r = st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 1 }, { menuId: "dr_tra_sua", qty: 1 }] }).request;
   st.confirmRequest("w1", r.id);
@@ -129,10 +145,10 @@ test("lẩu: bàn nướng không gọi được lẩu; đồ nhúng chờ nồi
   st.openTable("w1", "B01");
   assert.throws(() => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "pot", qty: 1, options: { pot: "broth", left: "spicy", right: "clear", spice: 1 } }] }), { code: "INVALID" });
 
-  st.openTable("w2", "L01");
+  st.openTable("w1", "L01");
   const pot = { menuId: "pot", qty: 1, options: { pot: "broth", left: "spicy", right: "clear", spice: 3 } };
   const r = st.submitRequest("L01", { clientKey: key(), lines: [pot, { menuId: "tp_bo_bachi", qty: 2 }] }).request;
-  st.confirmRequest("w2", r.id);
+  st.confirmRequest("w1", r.id);
   assert.equal(st.stockOf("cot_cay").reserved, 1500);
   assert.equal(st.stockOf("cot_thanh").reserved, 1500);
 
@@ -195,23 +211,23 @@ test("menu theo loại bàn: set nướng chỉ bàn nướng, nồi chỉ bàn 
   }
   assert.ok(ids("B01").includes("set_nuong02") && !ids("L01").includes("set_nuong02"));
   assert.ok(!ids("B01").includes("pot") && ids("L01").includes("pot"));
-  st.openTable("w2", "B05");
+  st.openTable("w1", "B05");
   const r = st.submitRequest("B05", { clientKey: key(), lines: [{ menuId: "set_nuong02", qty: 1 }] }).request;
-  st.confirmRequest("w2", r.id);
+  st.confirmRequest("w1", r.id);
   assert.equal(st.stockOf("tom").reserved, 150, "Nướng 02 trừ kho theo file Excel");
   assert.ok(!ids("L01").includes("set_nuong04"), "set nướng chỉ ở bàn nướng");
   const g = st.submitRequest("B05", { clientKey: key(), lines: [{ menuId: "set_nuong04", qty: 1 }] }).request;
-  st.confirmRequest("w2", g.id);
+  st.confirmRequest("w1", g.id);
   assert.equal(st.stockOf("tom").reserved, 350);
   assert.equal(st.stockOf("so").reserved, 1);
 });
 
 test("set lẩu 2 người: là một nồi, giữ cả nước lẩu và món kèm, giá 550k", () => {
   const st = fresh();
-  st.openTable("w2", "L03");
+  st.openTable("w1", "L03");
   const set = { menuId: "pot", qty: 1, options: { pot: "lau01", left: "spicy", right: "clear", spice: 2 } };
   const r = st.submitRequest("L03", { clientKey: key(), lines: [set, { menuId: "tp_tom", qty: 1 }] }).request;
-  st.confirmRequest("w2", r.id);
+  st.confirmRequest("w1", r.id);
   const view = st.staffView("k1").items;
   const pot = view.find((i) => i.menuId === "pot");
   assert.equal(pot.price, 550000);

@@ -10,6 +10,7 @@ import { seed as defaultSeed, BROTHS, POTS, STATIONS } from "./seed.js";
 export class OpsError extends Error {
   constructor(code, message, detail) {
     super(message);
+    this.name = "OpsError";
     this.code = code;
     this.detail = detail;
   }
@@ -292,7 +293,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       table: t.id,
       round: req.round,
       waiter: p.name,
-      lines: keep.map((l) => ({ name: lineLabel(l), qty: l.qty, note: lineNote(l) })),
+      lines: keep.map((l) => ({ name: lineLabel(l), qty: l.qty, note: lineNote(l), self: s.menu[l.menuId].station === "none" })),
     });
     log(p, "request.confirm", { request: req.id, drop: req.dropped });
     bump();
@@ -477,10 +478,22 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     bump();
   }
 
+  // Máy in nhận phiếu trước khi in, để hai máy cùng bật tự in không in trùng.
+  // again: nhân viên chủ động bấm in lại.
+  function claimPrint(staffId, jobId, again = false) {
+    getStaff(staffId);
+    const j = s.printJobs.find((x) => x.id === jobId);
+    if (!j) fail("NOT_FOUND", "Không tìm thấy phiếu.");
+    if (j.status !== "QUEUED" && !again) fail("STATE", "Phiếu này máy khác đã nhận in.");
+    j.status = "PRINTING";
+    j.claimedAt = now();
+    bump();
+    return j;
+  }
   function markPrinted(staffId, jobId) {
     getStaff(staffId);
     const j = s.printJobs.find((x) => x.id === jobId);
-    if (j && j.status === "QUEUED") {
+    if (j && j.status !== "PRINTED") {
       j.status = "PRINTED";
       j.printedAt = now();
       bump();
@@ -555,7 +568,8 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
       requests,
       items,
       menu: menuView(null),
-      printJobs: s.printJobs.slice(-40).reverse(),
+      // 40 phiếu gần nhất, cộng mọi phiếu trong 15 phút để giờ đông không sót phiếu chờ in.
+      printJobs: s.printJobs.filter((j, i, all) => i >= all.length - 40 || j.createdAt > now() - 15 * 60000).reverse(),
       stock:
         p.role === "manager"
           ? Object.entries(s.stock).map(([id, k]) => ({ id, ...s.ingredients[id], ...k, available: available(id) }))
@@ -670,6 +684,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     requestPayment,
     pay,
     markCleaned,
+    claimPrint,
     markPrinted,
     rollDay,
     snapshot,

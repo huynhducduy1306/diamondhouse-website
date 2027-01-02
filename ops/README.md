@@ -51,12 +51,12 @@ thì không cần nhập PIN. Dữ liệu lưu trong `ops/.data/state.json`.
 
 Thử đủ luồng (mở mỗi vai một cửa sổ / thiết bị):
 
-1. Đăng nhập **Phục vụ 1** (không cần mở bàn, khách gửi món là bàn tự vào phục vụ).
+1. Đăng nhập **Phục vụ** (không cần mở bàn, khách gửi món là bàn tự vào phục vụ).
 2. Mở **http://localhost:3001/qr/L01** (vai khách) → chọn nước lẩu hoặc set lẩu, nước từng ngăn, cấp cay → thêm topping, đồ uống → **Gửi**.
 3. Màn phục vụ hiện yêu cầu ngay → **Xác nhận** (bỏ tick món nào không nhận).
-4. **Bếp 1** → một phiếu L01 gồm nồi và topping (mờ, "chờ nồi"); bia không có vì phục vụ tự lấy → **Xong** nồi → topping sáng lên → **Xong**.
+4. **Bếp** → một phiếu L01 gồm nồi và topping (mờ, "chờ nồi"); bia không có vì phục vụ tự lấy → **Xong** nồi → topping sáng lên → **Xong**.
 5. Phục vụ thấy "Mang ra L01" → **Đã mang tất cả**. Khách thấy món "Đã lên bàn".
-6. **Máy in** xem phiếu bàn và phiếu ra món. **Quản lý** → **Kho ngày** xem tồn, in mã QR.
+6. **Máy in** tự in phiếu bếp (xem mục "Máy in phiếu bếp"). **Quản lý** → **Kho ngày** xem tồn, in mã QR.
 
 Muốn thử trên iPad/điện thoại cùng mạng Wi-Fi: chạy `npm run dev -- -H 0.0.0.0`
 rồi mở `http://<IP máy tính>:3001`.
@@ -65,8 +65,21 @@ Kiểm tra nghiệp vụ: `npm test`.
 
 ## Tài khoản
 
-Phục vụ 1–6, Bếp 1–4, Quản lý. Mỗi vai trò dùng chung một mã PIN. Thêm hoặc đổi
+Phục vụ, Bếp, Quản lý. Mỗi vai trò một tài khoản và một mã PIN, nhiều máy dùng cùng lúc được. Thêm hoặc đổi
 tên tài khoản trong `lib/seed.js` (mục `staff`).
+
+## Máy in phiếu bếp
+
+Cần một PC Windows luôn bật, cắm máy in nhiệt (80 mm hoặc 58 mm) đã cài driver.
+
+1. Windows: **Cài đặt → Bluetooth & thiết bị → Máy in & máy quét**. Tắt "Cho Windows quản lý máy in mặc định", rồi đặt máy in nhiệt làm **mặc định**. Trong tùy chọn in của máy, chọn đúng khổ giấy.
+2. Tạo lối tắt trên màn hình nền với đích:
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\DiamondHousePrint" --app=https://nhahang.diamondhouse.info/print`
+   `--kiosk-printing` để in thẳng không hỏi; `--user-data-dir` riêng để cờ này có tác dụng cả khi Chrome thường đang mở.
+3. Mở lối tắt, đăng nhập **Bếp**, chọn khổ giấy, bấm **In thử**, rồi **Bật tự in**. Giữ cửa sổ mở, tắt chế độ ngủ của PC.
+4. Phiên đăng nhập dài 14 giờ nên mỗi ngày đăng nhập lại một lần. Nút tự in được nhớ trên máy.
+
+Phiếu quá 10 phút hoặc in dở không tự in, mà nằm ở "Phiếu cần xem lại" để bấm tay.
 
 ## Dữ liệu
 
@@ -105,7 +118,7 @@ thái hết món và dọn phiếu in; bàn đang phục vụ giữ nguyên. Qu�
   báo cáo dài hạn hoặc chạy nhiều server thì chuyển `lib/store.js` sang
   PostgreSQL; mỗi hàm thao tác trong file đó tương ứng một giao dịch DB.
 - Mã PIN theo vai trò (không phải từng người), nên nhật ký ghi theo tài khoản.
-- **Máy in giả** (`/print`); chưa có print agent nối máy in nhiệt.
+- Trang tự in chỉ biết đã gửi phiếu cho Windows, không biết máy in hết giấy hay kẹt giấy. Chưa có mẫu hóa đơn cho khách.
 - Số cấp phát kho lấy từ `lib/seed.js`; Web Quản lý (nhập cấp phát, menu, định
   lượng, báo cáo) chưa làm.
 
@@ -123,7 +136,7 @@ app/ma-qr        trang in mã QR các bàn (quản lý)
 app/waiter       màn waiter
 app/kitchen      màn bếp/trạm
 app/qr/[table]   menu QR cho khách
-app/print        máy in giả
+app/print        trang tự in phiếu bếp
 app/stock        kho ngày + bill (quản lý ca)
 test/            test nghiệp vụ (node --test)
 ```
