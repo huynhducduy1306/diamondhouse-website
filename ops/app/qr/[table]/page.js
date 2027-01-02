@@ -3,236 +3,322 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLive, money } from "@/lib/client";
 import { useToast } from "../../useToast";
+import PotBuilder, { PotIcon } from "./PotBuilder";
+import Sheet from "./Sheet";
+import s from "./menu.module.css";
 
 const newKey = () =>
   (typeof crypto !== "undefined" && crypto.randomUUID?.()) || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 const ITEM = { CONFIRMED: "Đang làm", READY: "Đang mang ra", SERVED: "Đã lên bàn", CANCELLED: "Đã hủy" };
 const REQ = { REQUESTED: "Chờ nhân viên xác nhận", CONFIRMED: "Đã xác nhận", REJECTED: "Không nhận" };
+const MAX_QTY = 20;
+
+// Bỏ dấu để gõ "ba chi" vẫn ra "Ba chỉ".
+const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+const groupBy = (list, fn) => list.reduce((m, x) => ((m[fn(x)] ||= []).push(x), m), {});
+
+// "Nướng 01 (2 người)" → tên "Nướng 01", số khách "2 người"
+const splitName = (name) => {
+  const m = name.match(/^(.*?)\s*\((.+)\)$/);
+  return m ? [m[1], m[2]] : [name, ""];
+};
+
+function Stepper({ name, qty, onChange }) {
+  return (
+    <div className={s.step}>
+      {qty > 0 && (
+        <>
+          <button onClick={() => onChange(-1)} aria-label={`Bớt ${name}`}>−</button>
+          <b aria-live="polite">{qty}</b>
+        </>
+      )}
+      <button className={s.add} disabled={qty >= MAX_QTY} onClick={() => onChange(1)} aria-label={`Thêm ${name}`}>+</button>
+    </div>
+  );
+}
+
+function Dish({ m, label, big, open, qty, onChange }) {
+  return (
+    <li className={`${s.dish} ${big ? s.big : ""} ${m.out ? s.out : ""} ${qty > 0 ? s.picked : ""}`}>
+      <div>
+        <h4>{label || m.name}</h4>
+        {m.desc && <p>{m.desc}</p>}
+        <div className={s.price}>
+          {m.out ? <b>Hết món</b> : <><b>{money(m.price)}</b>{!big && <span>{m.unit}</span>}</>}
+        </div>
+      </div>
+      {open && !m.out && <Stepper name={m.name} qty={qty} onChange={(d) => onChange(m, d)} />}
+    </li>
+  );
+}
 
 export default function QrMenu({ params }) {
   const table = params.table.toUpperCase();
   const { data, error, online } = useLive(`/api/qr/${table}`);
   const [toast, toastNode] = useToast();
-  const [tab, setTab] = useState(null);
-  const [cart, setCart] = useState([]); // {key, menuId, qty, options, label, price}
-  const [pot, setPot] = useState({ pot: "broth", left: "spicy", right: "clear", spice: 2 });
+  const [cart, setCart] = useState([]); // {key, menuId, qty, options, label, price, note}
   const [sending, setSending] = useState(false);
-  const [showCart, setShowCart] = useState(false);
+  const [sendErr, setSendErr] = useState("");
+  const [sheet, setSheet] = useState(null); // "cart" | "orders"
+  const [query, setQuery] = useState(null); // null = không tìm
+  const [active, setActive] = useState(null);
   const keyRef = useRef(newKey());
+  const navRef = useRef(null);
 
   // Giỏ đổi thì đổi mã gửi; bấm gửi lại cùng giỏ (mạng chập chờn) thì dùng mã cũ → server bỏ qua bản trùng.
   useEffect(() => {
     keyRef.current = newKey();
+    setSendErr("");
   }, [cart]);
 
-  const groups = useMemo(() => {
+  const sections = useMemo(() => {
     if (!data) return [];
-    const has = (o) => data.menu.some((m) => m.outlet === o);
-    return [
-      has("lau") && { id: "lau", label: "Lẩu Tứ Xuyên" },
-      has("bbq") && { id: "bbq", label: "Set nướng" },
-      has("lunch") && { id: "lunch", label: "Cơm trưa" },
-      has("topping") && { id: "topping", label: "Topping" },
-      has("dish") && { id: "dish", label: "Món ăn" },
-      { id: "drink", label: "Đồ uống" },
-    ].filter(Boolean);
+    const of = (o) => data.menu.filter((m) => m.outlet === o && m.kind !== "pot");
+    const grill = data.table.stove === "grill";
+    const out = [];
+    if (data.menu.some((m) => m.kind === "pot")) out.push({ id: "lau", label: "Nồi lẩu", title: "Chọn nồi lẩu", pot: true });
+    if (of("bbq").length) out.push({ id: "bbq", label: "Set nướng", title: "Set nướng", sub: "Chọn theo số người, giá cho cả set.", groups: groupBy(of("bbq"), (m) => `Cho ${splitName(m.name)[1]}`), big: true });
+    Object.entries(groupBy(of("topping"), (m) => m.group || "Ăn kèm")).forEach(([g, items], i) =>
+      out.push({ id: "tp" + i, label: g, title: g, sub: i === 0 ? `Gọi thêm theo đĩa để ${grill ? "nướng" : "nhúng lẩu"}.` : "", groups: { "": items } }),
+    );
+    if (of("dish").length) out.push({ id: "dish", label: "Món bếp", title: "Món bếp", sub: "Bếp nấu sẵn, mang ra ăn ngay.", groups: { "": of("dish") } });
+    if (of("lunch").length) out.push({ id: "lunch", label: "Cơm trưa", title: "Cơm trưa", sub: "Phần cơm Việt cho một khách, phục vụ buổi trưa.", groups: { "": of("lunch") } });
+    if (of("drink").length) out.push({ id: "drink", label: "Đồ uống", title: "Đồ uống", groups: groupBy(of("drink"), (m) => m.group || "Khác") });
+    return out;
   }, [data]);
-  const cur = tab || groups[0]?.id;
 
-  if (error && !data) return <main className="qr"><header><h1>Bàn {table}</h1></header><div className="empty">{error.message}</div></main>;
-  if (!data) return <main className="qr"><header><h1>Bàn {table}</h1></header><p className="muted">Đang tải menu…</p></main>;
+  // Thanh danh mục sáng theo phần đang xem.
+  const ids = sections.map((x) => x.id).join();
+  const searching = query !== null;
+  useEffect(() => {
+    if (!ids || searching) return;
+    let raf = 0;
+    const spy = () => {
+      raf = 0;
+      const list = ids.split(",");
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const cur = atEnd ? list.at(-1) : list.filter((id) => document.getElementById(id)?.getBoundingClientRect().top <= 90).at(-1);
+      setActive(cur || list[0]);
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(spy));
+    spy();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [ids, searching]);
+  useEffect(() => {
+    const nav = navRef.current;
+    const el = nav?.querySelector("[aria-current]");
+    if (el) nav.scrollTo({ left: el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2 });
+  }, [active, searching]);
 
-  const qtyOf = (menuId) => cart.filter((c) => c.menuId === menuId).reduce((a, c) => a + c.qty, 0);
-  const change = (m, d) =>
-    setCart((c) => {
-      const i = c.findIndex((x) => x.key === m.id);
-      if (i < 0) return d > 0 ? [...c, { key: m.id, menuId: m.id, qty: 1, options: {}, label: m.name, price: m.price }] : c;
-      const next = c.slice();
-      next[i] = { ...next[i], qty: Math.min(20, next[i].qty + d) };
-      return next.filter((x) => x.qty > 0);
-    });
+  if (!data)
+    return (
+      <main className={s.page}>
+        <div className={s.loading}>
+          <h1>Bàn {table}</h1>
+          <p>{error ? error.message : "Đang tải menu…"}</p>
+        </div>
+      </main>
+    );
 
-  const broth = (id) => data.broths.find((b) => b.id === id);
-  const twin = data.pots[pot.pot]?.sides === 2;
-  const spicy = broth(pot.left)?.spicy || (twin && broth(pot.right)?.spicy);
-  const potOut = broth(pot.left).out || (twin && broth(pot.right).out);
-  const addPot = () => {
-    const o = { ...pot, right: twin ? pot.right : null, spice: spicy ? pot.spice : 0 };
-    const name = data.pots[o.pot].name;
-    const label = twin ? `${name}: ${broth(o.left).name} + ${broth(o.right).name}` : `${name}: ${broth(o.left).name}`;
-    const key = "pot:" + JSON.stringify(o);
-    setCart((c) => {
-      const i = c.findIndex((x) => x.key === key);
-      if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + 1 } : x));
-      return [...c, { key, menuId: "pot", qty: 1, options: o, label: label + (o.spice ? ` · cay ${o.spice}/5` : ""), price: data.pots[o.pot].price }];
-    });
-    toast("Đã thêm nồi vào giỏ");
-  };
+  const qtyOf = (id) => cart.filter((c) => c.menuId === id).reduce((a, c) => a + c.qty, 0);
+  const bump = (key, d) =>
+    setCart((c) => c.map((x) => (x.key === key ? { ...x, qty: Math.min(MAX_QTY, x.qty + d) } : x)).filter((x) => x.qty > 0));
+  const add = (line) =>
+    setCart((c) =>
+      c.some((x) => x.key === line.key)
+        ? c.map((x) => (x.key === line.key ? { ...x, qty: Math.min(MAX_QTY, x.qty + 1) } : x))
+        : [...c, { qty: 1, options: {}, note: "", ...line }],
+    );
+  const change = (m, d) => (d > 0 ? add({ key: m.id, menuId: m.id, label: m.name, price: m.price }) : bump(m.id, d));
+  const setNote = (key, note) => setCart((c) => c.map((x) => (x.key === key ? { ...x, note } : x)));
 
+  const isOut = (c) =>
+    c.menuId === "pot"
+      ? data.menu.find((m) => m.id === "pot")?.out || [c.options.left, c.options.right].some((b) => b && data.broths.find((x) => x.id === b)?.out)
+      : data.menu.find((m) => m.id === c.menuId)?.out;
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const sum = cart.reduce((a, c) => a + c.qty * c.price, 0);
+  const anyOut = cart.some(isOut);
+  const waiting = data.requests.filter((r) => r.status === "REQUESTED").length;
+  const hasOrders = data.requests.length > 0;
 
   const send = async () => {
     setSending(true);
+    setSendErr("");
     try {
       const r = await fetch(`/api/qr/${table}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ clientKey: keyRef.current, lines: cart.map(({ menuId, qty, options }) => ({ menuId, qty, options })) }),
+        body: JSON.stringify({ clientKey: keyRef.current, lines: cart.map(({ menuId, qty, options, note }) => ({ menuId, qty, options, note })) }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Gửi không được, thử lại.");
       setCart([]);
-      setShowCart(false);
-      toast("Đã gửi. Nhân viên sẽ xác nhận trong ít phút.");
+      setSheet("orders");
     } catch (e) {
-      toast(e.message === "Failed to fetch" ? "Mất mạng – chưa gửi được. Bấm gửi lại khi có mạng." : e.message, true);
+      setSendErr(e instanceof TypeError ? "Mất mạng, chưa gửi được. Bấm gửi lại khi có mạng." : e.message);
     } finally {
       setSending(false);
     }
   };
 
-  const menu = data.menu.filter((m) => m.outlet === cur && m.kind !== "pot");
+  const goTo = (id) => document.getElementById(id)?.scrollIntoView();
+  const q = plain((query || "").trim());
+  const found = q ? data.menu.filter((m) => m.kind !== "pot" && plain(`${m.name} ${m.desc}`).includes(q)) : [];
+  const dish = (m, big) => (
+    <Dish key={m.id} m={m} big={big} label={big ? splitName(m.name)[0] : null} open={data.open} qty={qtyOf(m.id)} onChange={change} />
+  );
 
   return (
-    <main className="qr">
-      <header>
-        <div>
+    <main className={s.page}>
+      <header className={s.head} style={{ backgroundImage: `url(/qr/${data.table.stove === "grill" ? "bbq" : "lau"}.webp)` }}>
+        <span className={s.brand}>Diamond House</span>
+        <div className={s.headRow}>
           <h1>Bàn {data.table.id}</h1>
-          <div className="muted small">{data.table.zone}</div>
+          {hasOrders && (
+            <button className={s.ordersBtn} onClick={() => setSheet("orders")}>Món đã gọi</button>
+          )}
         </div>
-        {!online ? <span className="pill down">Mất kết nối</span> : data.open ? <span className="pill live">Đang phục vụ</span> : <span className="pill">Chỉ xem menu</span>}
       </header>
 
-      {!data.open && <div className="empty" style={{ marginBottom: 14 }}>Bàn chưa mở. Bạn vẫn xem được menu; gọi nhân viên để mở bàn và gọi món.</div>}
-
-      <div className="qtabs" role="tablist">
-        {groups.map((g) => (
-          <button key={g.id} role="tab" aria-selected={cur === g.id} className={cur === g.id ? "on" : ""} onClick={() => setTab(g.id)}>
-            {g.label}
-          </button>
-        ))}
-      </div>
-
-      {cur === "lau" && (
-        <section className="builder" aria-label="Chọn nồi lẩu">
-          <div className="lbl">Bước 1 · Chọn</div>
-          <div className="opts">
-            {Object.entries(data.pots).map(([k, p]) => (
-              <button key={k} className={pot.pot === k ? "on" : ""} onClick={() => setPot((s) => ({ ...s, pot: k }))}>
-                {p.name}{p.guests ? ` (${p.guests})` : ""} · {money(p.price)}
-              </button>
-            ))}
-          </div>
-          {data.pots[pot.pot]?.includes && <div className="muted small">Gồm nồi lẩu 2 ngăn, {data.pots[pot.pot].includes}</div>}
-          {(twin ? ["left", "right"] : ["left"]).map((side) => (
-            <div key={side} style={{ display: "grid", gap: 8 }}>
-              <div className="lbl">Bước 2 · Nước lẩu{twin ? (side === "left" ? " ngăn trái" : " ngăn phải") : ""}</div>
-              <div className="opts">
-                {data.broths.map((b) => (
-                  <button key={b.id} disabled={b.out} className={pot[side] === b.id ? "on" : ""} onClick={() => setPot((s) => ({ ...s, [side]: b.id }))}>
-                    <i style={{ background: b.color }} />
-                    {b.name}
-                    {b.out ? " · hết" : ""}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          {spicy && (
-            <>
-              <div className="lbl">Bước 3 · Cấp cay</div>
-              <div className="spice">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} className={pot.spice >= n ? "on" : ""} onClick={() => setPot((s) => ({ ...s, spice: n }))} aria-label={`Cay cấp ${n}`}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          <button className="btn block" disabled={!data.open || potOut} onClick={addPot}>
-            Thêm {data.pots[pot.pot].name.toLowerCase()} vào giỏ
-          </button>
-        </section>
+      {!online && <p className={`${s.notice} ${s.bad}`} role="status">Mất kết nối. Món trong giỏ vẫn còn, gửi lại khi có mạng.</p>}
+      {online && !data.open && (
+        <p className={s.notice}>
+          {data.table.status === "PAYMENT"
+            ? "Bàn đang thanh toán nên không nhận thêm món. Cần gọi thêm, báo nhân viên giúp mình."
+            : "Bàn chưa mở. Bạn xem menu trước, nhân viên mở bàn là gọi được món."}
+        </p>
       )}
 
-      <div className="mitems">
-        {menu.map((m) => (
-          <div key={m.id} className={"mi" + (m.out ? " out" : "")}>
-            <div>
-              <div className="n">{m.name}</div>
-              <div className="p">{m.out ? "Hết món" : `${money(m.price)} · ${m.unit}`}</div>
-              {m.desc && <div className="muted small">{m.desc}</div>}
-            </div>
-            {data.open && !m.out && (
-              <div className="qty">
-                {qtyOf(m.id) > 0 && (
-                  <>
-                    <button onClick={() => change(m, -1)} aria-label={`Bớt ${m.name}`}>−</button>
-                    <b className="num">{qtyOf(m.id)}</b>
-                  </>
-                )}
-                <button onClick={() => change(m, 1)} aria-label={`Thêm ${m.name}`}>+</button>
-              </div>
-            )}
+      <div className={s.bar}>
+        {searching ? (
+          <div className={s.search}>
+            <input autoFocus type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm món, ví dụ: ba chỉ" aria-label="Tìm món" />
+            <button onClick={() => setQuery(null)}>Đóng</button>
           </div>
-        ))}
+        ) : (
+          <>
+            <button className={s.searchBtn} onClick={() => setQuery("")} aria-label="Tìm món">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+            </button>
+            <nav ref={navRef} aria-label="Danh mục">
+              {sections.map((x) => (
+                <button key={x.id} aria-current={active === x.id ? "true" : undefined} onClick={() => goTo(x.id)}>{x.label}</button>
+              ))}
+            </nav>
+          </>
+        )}
       </div>
 
-      {(data.requests.length > 0 || data.items.length > 0) && (
-        <section className="mine">
-          <h2 className="sec">Món của bàn · tạm tính {money(data.total)}</h2>
-          {data.requests.slice().reverse().map((r) => {
-            const its = data.items.filter((i) => i.round === r.round);
-            return (
-              <div key={r.id} className="rq">
-                <div className="hd">
-                  <span>Đợt {r.round}</span>
-                  <span className={"st-" + r.status}>{REQ[r.status]}</span>
+      {searching && q ? (
+        <section className={s.section} aria-live="polite">
+          <h2>{found.length ? `${found.length} món` : "Không tìm thấy món"}</h2>
+          {found.length ? <ul className={s.list}>{found.map((m) => dish(m))}</ul> : <p className={s.sub}>Thử tên ngắn hơn, ví dụ “bò” hoặc “nấm”.</p>}
+        </section>
+      ) : (
+        sections.map((x) => (
+          <section key={x.id} id={x.id} className={s.section}>
+            <h2>{x.title}</h2>
+            {x.sub && <p className={s.sub}>{x.sub}</p>}
+            {x.pot ? (
+              <PotBuilder
+                data={data}
+                onAdd={(line) => {
+                  add(line);
+                  toast("Đã thêm nồi vào giỏ");
+                }}
+              />
+            ) : (
+              Object.entries(x.groups).map(([g, items]) => (
+                <div key={g} className={s.group}>
+                  {g && <h3>{g}</h3>}
+                  <ul className={s.list}>{items.map((m) => dish(m, x.big))}</ul>
                 </div>
-                {r.status === "CONFIRMED" ? (
-                  its.map((i) => (
-                    <div key={i.id} className="row" style={{ justifyContent: "space-between" }}>
-                      <span>×{i.qty} {i.name}</span>
-                      <span className="muted small">{ITEM[i.status]}</span>
-                    </div>
-                  ))
-                ) : (
-                  r.labels.map((l, i) => <div key={i} className="muted">{l}</div>)
-                )}
-                {r.reason && <div className="err">Lý do: {r.reason}</div>}
-                {r.dropped?.length > 0 && <div className="err">Không nhận: {r.dropped.join(", ")}</div>}
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {count > 0 && (
-        <div className="cartbar">
-          <div className="in">
-            {showCart && (
-              <div className="cartlist">
-                {cart.map((c) => (
-                  <div key={c.key}>
-                    <span>×{c.qty} {c.label}</span>
-                    <button className="muted" onClick={() => setCart((x) => x.filter((y) => y.key !== c.key))}>Bỏ</button>
-                  </div>
-                ))}
-              </div>
+              ))
             )}
-            <div className="row">
-              <button className="btn ghost" onClick={() => setShowCart((v) => !v)}>{showCart ? "Ẩn giỏ" : `Giỏ (${count})`}</button>
-              <button className="send grow" disabled={sending || !online} onClick={send}>
-                <span>{sending ? "Đang gửi…" : `Gửi ${count} món`}</span>
-                <span className="num">{money(sum)}</span>
-              </button>
-            </div>
-          </div>
+          </section>
+        ))
+      )}
+      <p className={s.foot}>Ảnh đầu trang là ảnh minh họa.</p>
+
+      {(count > 0 || hasOrders) && (
+        <div className={s.dock}>
+          {count > 0 ? (
+            <button className={s.primary} onClick={() => setSheet("cart")}>
+              <span>Xem giỏ · {count} món</span>
+              <b>{money(sum)}</b>
+            </button>
+          ) : (
+            <button className={s.secondary} onClick={() => setSheet("orders")}>
+              <span>{waiting ? "Đang chờ nhân viên xác nhận" : "Món đã gọi"}</span>
+              <b>{money(data.total)}</b>
+            </button>
+          )}
         </div>
       )}
+
+      <Sheet open={sheet === "cart"} onClose={() => setSheet(null)} title="Giỏ của bàn">
+        {cart.length === 0 ? (
+          <p className={s.sub}>Giỏ đang trống.</p>
+        ) : (
+          <ul className={s.cart}>
+            {cart.map((c) => (
+              <li key={c.key}>
+                <div className={s.cartRow}>
+                  <div>
+                    <h4>{c.options.left && <PotIcon left={c.options.left} right={c.options.right} broths={data.broths} />}{c.label}</h4>
+                    {isOut(c) ? <b className={s.badText}>Vừa hết, bỏ khỏi giỏ để gửi</b> : <span className={s.muted}>{money(c.price * c.qty)}</span>}
+                  </div>
+                  <Stepper name={c.label} qty={c.qty} onChange={(d) => bump(c.key, d)} />
+                </div>
+                <input value={c.note} maxLength={120} onChange={(e) => setNote(c.key, e.target.value)} placeholder="Ghi chú, ví dụ: ít cay" aria-label={`Ghi chú cho ${c.label}`} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {cart.length > 0 && (
+          <div className={s.sheetFoot}>
+            {sendErr && <p className={s.badText} role="alert">{sendErr}</p>}
+            <button className={s.primary} disabled={sending || !online || anyOut || !data.open} onClick={send}>
+              <span>{sending ? "Đang gửi…" : `Gửi ${count} món`}</span>
+              <b>{money(sum)}</b>
+            </button>
+            <p className={s.hint}>Nhân viên xác nhận rồi bếp mới làm.</p>
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={sheet === "orders"} onClose={() => setSheet(null)} title="Món đã gọi">
+        {data.requests.slice().reverse().map((r) => (
+          <section key={r.id} className={s.round}>
+            <header>
+              <h3>Lần {r.round}</h3>
+              <span className={s[r.status]}>{REQ[r.status]}</span>
+            </header>
+            <ul>
+              {r.status === "CONFIRMED"
+                ? data.items.filter((i) => i.round === r.round).map((i) => (
+                    <li key={i.id}>
+                      <span>{i.qty} × {i.name}{i.note && <small>{i.note}</small>}</span>
+                      <span className={s[i.status]}>{ITEM[i.status]}</span>
+                    </li>
+                  ))
+                : r.labels.map((l, i) => <li key={i}><span>{l}</span></li>)}
+            </ul>
+            {r.reason && <p className={s.badText}>Lý do: {r.reason}</p>}
+            {r.dropped?.length > 0 && <p className={s.badText}>Không nhận: {r.dropped.join(", ")}</p>}
+          </section>
+        ))}
+        <div className={s.sheetFoot}>
+          <div className={s.total}><span>Tạm tính</span><b>{money(data.total)}</b></div>
+          <p className={s.hint}>Chỉ tính món nhân viên đã xác nhận. Cần thanh toán, báo nhân viên.</p>
+        </div>
+      </Sheet>
       {toastNode}
     </main>
   );

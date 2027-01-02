@@ -489,6 +489,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
         price: m.price,
         unit: m.unit,
         desc: m.desc || "",
+        group: m.group || "",
         out: itemOut(m),
         manualOut: s.soldOut.has(m.id),
       }));
