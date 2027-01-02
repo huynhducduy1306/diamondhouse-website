@@ -91,7 +91,6 @@ body:has(.page){background:#efe7da}
 .primary:active{background:#651a18}
 .secondary{background:var(--ink)}
 .dock{position:fixed;inset:auto 0 0;z-index:20;max-width:600px;margin:0 auto;padding:10px var(--side) calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
-.foot{padding:28px var(--side) 0;color:var(--soft);font-size:13px}
 .page :global(.toast){width:max-content;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--ink);border:0;color:#fff}
 
 /* bảng trượt */

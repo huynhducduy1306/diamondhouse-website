@@ -10,7 +10,7 @@ export async function POST(req) {
   return handle(() => {
     const st = getStore();
     const a = {
-      openTable: () => st.openTable(staffId, body.tableId),
+      releaseTable: () => st.releaseTable(staffId, body.tableId),
       confirm: () => st.confirmRequest(staffId, body.requestId, { drop: Array.isArray(body.drop) ? body.drop.map(Number) : [] }),
       reject: () => st.rejectRequest(staffId, body.requestId, body.reason),
       ready: () => st.markReady(staffId, body.itemId),

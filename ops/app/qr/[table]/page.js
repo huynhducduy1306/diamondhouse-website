@@ -188,11 +188,7 @@ export default function QrMenu({ params }) {
 
       {!online && <p className={`${s.notice} ${s.bad}`} role="status">Mất kết nối. Món trong giỏ vẫn còn, gửi lại khi có mạng.</p>}
       {online && !data.open && (
-        <p className={s.notice}>
-          {data.table.status === "PAYMENT"
-            ? "Bàn đang thanh toán nên không nhận thêm món. Cần gọi thêm, báo nhân viên giúp mình."
-            : "Bàn chưa mở. Bạn xem menu trước, nhân viên mở bàn là gọi được món."}
-        </p>
+        <p className={s.notice}>Bàn đang thanh toán nên không nhận thêm món. Cần gọi thêm, báo nhân viên giúp mình.</p>
       )}
 
       <div className={s.bar}>
@@ -244,7 +240,6 @@ export default function QrMenu({ params }) {
           </section>
         ))
       )}
-      <p className={s.foot}>Ảnh đầu trang là ảnh minh họa.</p>
 
       {(count > 0 || hasOrders) && (
         <div className={s.dock}>

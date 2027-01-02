@@ -44,7 +44,7 @@ export const currentStaffId = () => {
   return id && getStore().staffList().some((p) => p.id === id) ? id : null;
 };
 
-const STATUS = { AUTH: 401, FORBIDDEN: 403, NOT_FOUND: 404, STATE: 409, SOLD_OUT: 409, TABLE_NOT_OPEN: 409, INVALID: 400 };
+const STATUS = { AUTH: 401, FORBIDDEN: 403, NOT_FOUND: 404, STATE: 409, SOLD_OUT: 409, TABLE_PAYING: 409, INVALID: 400 };
 
 export function handle(fn) {
   try {
