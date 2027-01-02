@@ -93,7 +93,7 @@ export function level(ms, targetMin) {
 
 export const TABLE_STATUS = {
   AVAILABLE: "Trống",
-  SEATED: "Đã mở",
+  SEATED: "Mới gọi",
   DINING: "Đang ăn",
   PAYMENT: "Thanh toán",
   CLEANING: "Đang dọn",

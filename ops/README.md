@@ -51,7 +51,7 @@ thì không cần nhập PIN. Dữ liệu lưu trong `ops/.data/state.json`.
 
 Thử đủ luồng (mở mỗi vai một cửa sổ / thiết bị):
 
-1. **Phục vụ 1** → bấm bàn **L01** → **Mở bàn**.
+1. Đăng nhập **Phục vụ 1** (không cần mở bàn, khách gửi món là bàn tự vào phục vụ).
 2. Mở **http://localhost:3001/qr/L01** (vai khách) → chọn nước lẩu hoặc set lẩu, nước từng ngăn, cấp cay → thêm topping, đồ uống → **Gửi**.
 3. Màn phục vụ hiện yêu cầu ngay → **Xác nhận** (bỏ tick món nào không nhận).
 4. **Bếp 1** → một phiếu L01 gồm nồi và topping (mờ, "chờ nồi"); bia không có vì phục vụ tự lấy → **Xong** nồi → topping sáng lên → **Xong**.
@@ -92,7 +92,7 @@ thái hết món và dọn phiếu in; bàn đang phục vụ giữ nguyên. Qu�
 
 | Phần | Nội dung |
 |---|---|
-| Bàn | AVAILABLE → SEATED → DINING → PAYMENT → CLEANING → AVAILABLE; waiter phục vụ cả khu BBQ và khu Lẩu |
+| Bàn | AVAILABLE → SEATED → DINING → PAYMENT → CLEANING → AVAILABLE; bàn tự vào SEATED khi khách gửi món đầu tiên, trả về trống được nếu không có món; waiter phục vụ cả khu BBQ và khu Lẩu |
 | QR khách | Menu theo loại bàn (bếp nướng / bếp từ), chọn nồi 3 bước, món hết tự mờ, theo dõi trạng thái từng món |
 | Waiter | Hàng đợi xác nhận (đổi màu theo 5 phút), bỏ bớt món, từ chối kèm lý do, món chờ mang, hủy món, thanh toán (tiền mặt hoặc chuyển khoản) |
 | Bếp | Một khu bếp chung làm cả món nướng, nồi lẩu, đồ nhúng và nước pha chế; phiếu theo bàn/đợt có nhãn BBQ/Lẩu/Nước; tổng chờ theo món; đồ nhúng chờ nồi; xử lý hủy "chưa làm / đã làm"; báo hết món. Muốn tách trạm (ví dụ Bar riêng) xem chú thích đầu `lib/seed.js` |

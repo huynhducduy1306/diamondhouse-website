@@ -170,13 +170,32 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     const t = getTable(tableId);
     needZone(p, t);
     if (t.status !== "AVAILABLE") fail("STATE", `Bàn ${t.id} đang ở trạng thái ${t.status}, không mở được.`);
-    const sess = { id: newId("S"), tableId: t.id, openedBy: p.id, openedAt: now(), closedAt: null, round: 0 };
+    const sess = startSession(t, p.id);
+    bump();
+    return sess;
+  }
+  function startSession(t, by) {
+    const sess = { id: newId("S"), tableId: t.id, openedBy: by, openedAt: now(), closedAt: null, round: 0 };
     s.sessions[sess.id] = sess;
     t.status = "SEATED";
     t.sessionId = sess.id;
-    log(p, "table.open", { table: t.id, session: sess.id });
-    bump();
+    log(by, "table.open", { table: t.id, session: sess.id });
     return sess;
+  }
+
+  // Trả bàn về trống khi không có món nào phải tính tiền (khách gửi nhầm, bị từ chối, đã hủy hết).
+  function releaseTable(staffId, tableId) {
+    const p = getStaff(staffId);
+    const t = getTable(tableId);
+    needZone(p, t);
+    if (!["SEATED", "DINING"].includes(t.status)) fail("STATE", "Bàn không ở trạng thái đang phục vụ.");
+    if (s.requests.some((r) => r.sessionId === t.sessionId && r.status === "REQUESTED")) fail("STATE", "Còn yêu cầu chờ xác nhận. Xác nhận hoặc từ chối trước.");
+    if (s.items.some((i) => i.sessionId === t.sessionId && i.status !== "CANCELLED")) fail("STATE", "Bàn còn món, cần thanh toán.");
+    s.sessions[t.sessionId].closedAt = now();
+    t.status = "AVAILABLE";
+    t.sessionId = null;
+    log(p, "table.release", { table: t.id });
+    bump();
   }
 
   // ---------- khách gửi yêu cầu (QR) ----------
@@ -188,13 +207,13 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     if (dupId) return { request: s.requests.find((r) => r.id === dupId), duplicate: true };
 
     const t = getTable(tableId);
-    if (!["SEATED", "DINING"].includes(t.status) || !t.sessionId)
-      fail("TABLE_NOT_OPEN", "Bàn chưa mở. Vui lòng gọi nhân viên.");
+    if (t.status === "PAYMENT") fail("TABLE_PAYING", "Bàn đang thanh toán. Vui lòng báo nhân viên nếu muốn gọi thêm.");
     const clean = cleanLines(t, lines);
     const out = shortages(clean);
     if (out.length) fail("SOLD_OUT", `Đã hết: ${out.join(", ")}.`, { items: out });
 
-    const sess = s.sessions[t.sessionId];
+    // Không cần nhân viên mở bàn: lần gửi đầu tiên tự mở phiên, nhân viên kiểm soát ở bước xác nhận.
+    const sess = t.sessionId ? s.sessions[t.sessionId] : startSession(t, "guest");
     sess.round++;
     const req = {
       id: newId("R"),
@@ -549,7 +568,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
     const t = getTable(tableId);
     const stove = zoneOf(t.id).stove;
     const sess = t.sessionId ? s.sessions[t.sessionId] : null;
-    const open = !!sess && ["SEATED", "DINING"].includes(t.status);
+    const open = t.status !== "PAYMENT";
     return {
       version: s.version,
       table: { id: t.id, status: t.status, stove, zone: zoneOf(t.id).name },
@@ -639,6 +658,7 @@ export function createStore({ data = defaultSeed(), clock = () => Date.now() } =
   return {
     // thao tác
     openTable,
+    releaseTable,
     submitRequest,
     confirmRequest,
     rejectRequest,

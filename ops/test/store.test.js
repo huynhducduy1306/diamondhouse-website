@@ -29,9 +29,46 @@ test("luồng chuẩn: mở bàn → khách gửi → xác nhận → bếp xong
   assert.equal(bo.status, "SERVED");
 });
 
-test("bàn chưa mở thì khách không gửi được", () => {
+test("khách gửi được ngay, bàn tự vào phục vụ; gửi sai thì không mở bàn", () => {
   const st = fresh();
-  assert.throws(() => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 1 }] }), { code: "TABLE_NOT_OPEN" });
+  const send = (qty) => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty }] }).request;
+  assert.equal(st.guestView("B01").open, true);
+  assert.throws(() => send(0), { code: "INVALID" });
+  assert.equal(st._state.tables.B01.status, "AVAILABLE");
+  const a = send(1);
+  const b = send(2);
+  assert.equal(st._state.tables.B01.status, "SEATED");
+  assert.equal(a.sessionId, b.sessionId, "lần gửi sau dùng chung phiên");
+  assert.equal(st.stockOf("canh_ga").reserved, 0, "chưa xác nhận thì chưa giữ kho");
+});
+
+test("trả bàn về trống: chỉ khi không còn yêu cầu chờ và không có món", () => {
+  const st = fresh();
+  const send = () => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 1 }] }).request;
+  const r = send();
+  assert.throws(() => st.releaseTable("w1", "B01"), { code: "STATE" });
+  st.rejectRequest("w1", r.id, "Gọi nhầm bàn");
+  assert.equal(st.guestView("B01").requests[0].reason, "Gọi nhầm bàn", "khách vẫn thấy lý do");
+  st.releaseTable("w1", "B01");
+  assert.equal(st._state.tables.B01.status, "AVAILABLE");
+  assert.equal(st.guestView("B01").requests.length, 0);
+  st.confirmRequest("w1", send().id);
+  assert.throws(() => st.releaseTable("w1", "B01"), { code: "STATE" });
+});
+
+test("đang thanh toán thì không gửi được; thu tiền xong khách mới gửi được, bill riêng", () => {
+  const st = fresh();
+  const send = () => st.submitRequest("B01", { clientKey: key(), lines: [{ menuId: "dr_tiger_nau", qty: 1 }] }).request;
+  const r = send();
+  st.confirmRequest("w1", r.id);
+  st.markServed("w1", st._state.items.map((i) => i.id));
+  st.requestPayment("w1", "B01");
+  assert.equal(st.guestView("B01").open, false);
+  assert.throws(send, { code: "TABLE_PAYING" });
+  st.pay("w1", "B01", { method: "cash" });
+  const r2 = send(); // nhân viên chưa kịp bấm Dọn xong
+  assert.notEqual(r2.sessionId, r.sessionId);
+  assert.equal(st.guestView("B01").total, 0);
 });
 
 test("chống gửi trùng: cùng mã chỉ tạo một yêu cầu", () => {
@@ -130,7 +167,7 @@ test("hủy món: chưa làm trả giữ chỗ, đã làm ghi hao hụt, sau Xon
   assert.deepEqual(st.stockOf("tom"), { allocated: 5000, deducted: 0, reserved: 0, waste: 180, available: 4820 });
 });
 
-test("thanh toán: chặn khi còn món chưa mang, chỉ nhận tiền mặt/chuyển khoản, xong thì QR vô hiệu", () => {
+test("thanh toán: chặn khi còn món chưa mang, chỉ nhận tiền mặt/chuyển khoản, xong thì QR sạch đơn cũ", () => {
   const st = fresh();
   st.openTable("w1", "B03");
   const r = st.submitRequest("B03", { clientKey: key(), lines: [{ menuId: "tp_canh_ga", qty: 2 }] }).request;
@@ -145,7 +182,7 @@ test("thanh toán: chặn khi còn món chưa mang, chỉ nhận tiền mặt/ch
   const bill = st.pay("w1", "B03", { method: "transfer" });
   assert.equal(bill.total, 120000);
   assert.equal(bill.status, "PAID");
-  assert.equal(st.guestView("B03").open, false);
+  assert.equal(st.guestView("B03").requests.length, 0);
   st.markCleaned("w1", "B03");
   assert.equal(st._state.tables.B03.status, "AVAILABLE");
 });

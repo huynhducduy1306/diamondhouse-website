@@ -140,18 +140,16 @@ function TableSheet({ t, close, online, toast }) {
         </div>
 
         {t.status === "AVAILABLE" && (
-          <button className="btn ok block" disabled={dis} onClick={() => run("openTable", { tableId: t.id }, `Đã mở bàn ${t.id}, QR đã bật`)}>
-            Mở bàn
-          </button>
+          <p className="muted small">Khách quét QR và gửi món là bàn tự vào phục vụ.</p>
         )}
         {t.status === "CLEANING" && (
           <button className="btn ok block" disabled={dis} onClick={() => run("cleaned", { tableId: t.id }, `Bàn ${t.id} đã sẵn sàng`, close)}>
             Dọn xong
           </button>
         )}
-        {t.session && (
+        {t.status !== "PAYMENT" && (
           <a className="btn ghost block" href={`/qr/${t.id}`} target="_blank" rel="noreferrer">
-            Mở menu QR của bàn
+            Gọi món giúp khách
           </a>
         )}
 
@@ -222,7 +220,12 @@ function TableSheet({ t, close, online, toast }) {
           </div>
         )}
 
-        {["SEATED", "DINING"].includes(t.status) && (
+        {["SEATED", "DINING"].includes(t.status) && !t.pendingRequests && items.every((i) => i.status === "CANCELLED") && (
+          <button className="btn ghost block" disabled={dis} onClick={() => run("releaseTable", { tableId: t.id }, `Bàn ${t.id} đã về trống`, close)}>
+            Trả bàn về trống
+          </button>
+        )}
+        {["SEATED", "DINING"].includes(t.status) && items.some((i) => i.status !== "CANCELLED") && (
           <button className="btn ghost block" disabled={dis} onClick={() => run("requestPayment", { tableId: t.id }, `Bàn ${t.id} chuyển sang thanh toán`)}>
             Chuyển thanh toán
           </button>
