@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { createStore, OpsError } from "./store.js";
+import { createStore } from "./store.js";
 import { readToken } from "./auth.js";
 import { load, save, vnDay } from "./persist.js";
 
@@ -50,7 +50,9 @@ export function handle(fn) {
   try {
     return NextResponse.json(fn() ?? { ok: true });
   } catch (e) {
-    if (e instanceof OpsError)
+    // So theo tên, không dùng instanceof: store sống lâu hơn một lần nạp module,
+    // nên lỗi của nó có thể thuộc một bản khác của class.
+    if (e?.name === "OpsError")
       return NextResponse.json({ error: e.message, code: e.code, detail: e.detail }, { status: STATUS[e.code] || 400 });
     console.error(e);
     return NextResponse.json({ error: "Lỗi máy chủ." }, { status: 500 });

@@ -21,6 +21,7 @@ export async function POST(req) {
       requestPayment: () => st.requestPayment(staffId, body.tableId),
       pay: () => st.pay(staffId, body.tableId, { method: body.method }),
       cleaned: () => st.markCleaned(staffId, body.tableId),
+      claimPrint: () => st.claimPrint(staffId, body.jobId, body.again === true),
       printed: () => st.markPrinted(staffId, body.jobId),
       rollDay: () => st.rollDay(vnDay(), staffId),
     }[body.type];

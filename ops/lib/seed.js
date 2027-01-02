@@ -182,11 +182,11 @@ export function seed() {
       ...range(20).map((n) => ({ id: "B" + n, zone: "B1", seats: 4 })),
       ...range(20).map((n) => ({ id: "L" + n, zone: "L1", seats: 4 })),
     ],
-    // Tài khoản theo vai trò; mã PIN đặt trong biến môi trường (xem lib/auth.js).
+    // Mỗi vai trò một tài khoản, nhiều máy đăng nhập cùng lúc được; mã PIN đặt trong biến môi trường (xem lib/auth.js).
     // Waiter phục vụ cả hai khu. Muốn giới hạn lại thì bớt khu trong "zones".
     staff: [
-      ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: "w" + n, name: "Phục vụ " + n, role: "waiter", zones: ["B1", "L1"] })),
-      ...[1, 2, 3, 4].map((n) => ({ id: "k" + n, name: "Bếp " + n, role: "kitchen", stations: ["kitchen"] })),
+      { id: "w1", name: "Phục vụ", role: "waiter", zones: ["B1", "L1"] },
+      { id: "k1", name: "Bếp", role: "kitchen", stations: ["kitchen"] },
       { id: "m1", name: "Quản lý", role: "manager" },
     ],
     ingredients: INGREDIENTS,

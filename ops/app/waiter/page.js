@@ -297,7 +297,7 @@ export default function WaiterPage() {
 
   return (
     <div className="app">
-      <TopBar title={`Waiter · ${data.me.name}`} me={data.me} online={online} />
+      <TopBar title="Phục vụ" me={data.me} online={online} />
       <main className="main waiter">
         <div>
           {zones.map((z) => (

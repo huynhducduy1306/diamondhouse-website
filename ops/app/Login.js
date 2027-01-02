@@ -21,7 +21,8 @@ export default function Login({ staff, tables, needPin }) {
         setPin("");
         return setErr((await r.json().catch(() => ({}))).error || "Không đăng nhập được.");
       }
-      router.push(HOME[p.role]);
+      const back = new URLSearchParams(window.location.search).get("ve");
+      router.push(back === "print" ? "/print" : HOME[p.role]);
     } finally {
       setBusy(false);
     }

@@ -106,11 +106,12 @@ export const ITEM_STATUS = {
 };
 
 // Dữ liệu cho màn hình nhân viên; chưa đăng nhập thì về trang chọn người dùng.
-export function useStaffState() {
+// back: trang cần quay lại sau khi đăng nhập (Login.js chỉ nhận trang có trong danh sách).
+export function useStaffState(back = "") {
   const router = useRouter();
   const live = useLive("/api/state");
   useEffect(() => {
-    if (live.error?.status === 401) router.replace("/");
-  }, [live.error, router]);
+    if (live.error?.status === 401) router.replace(back ? `/?ve=${back}` : "/");
+  }, [live.error, router, back]);
   return live;
 }
