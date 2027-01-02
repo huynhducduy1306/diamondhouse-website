@@ -116,6 +116,15 @@ const TOPPINGS = [
   ["rau_muong", 20000, 1], ["bong_cai", 20000, 1], ["khoai_tay", 20000, 1],
   ["mien", 20000, 1], ["mi", 10000, 1], ["com", 10000, 1], ["kimchi", 20000, 1],
 ];
+// Nhóm hiển thị trên menu QR (app/qr/[table]). Món không có nhóm rơi vào "Ăn kèm".
+const TOPPING_GROUP = {
+  "Bò": ["bo_bachi", "bo_gu", "bo_than", "bo_bap", "bo_cuon", "la_sach"],
+  "Heo, gà": ["heo_baroi", "heo_nong", "canh_ga"],
+  "Hải sản": ["bachtuoc", "muc", "tom", "so", "basa"],
+  "Viên, đậu hủ": ["thanh_cua", "ca_vien", "bo_vien", "tui_phuc", "dh_phomai", "dh_ki", "dh_non"],
+  "Nấm, rau": ["nam_tc", "nam_kc", "nam_dg", "nam_dc", "rau_tc", "mong_toi", "tan_o", "cai_thia", "cai_thao", "rau_muong", "bong_cai", "khoai_tay"],
+};
+const toppingGroup = (ing) => Object.keys(TOPPING_GROUP).find((g) => TOPPING_GROUP[g].includes(ing)) || "Ăn kèm";
 const unitOf = (ing, q) => (INGREDIENTS.find((i) => i.id === ing).unit === "g" ? `${q}g` : "1 phần");
 
 // Món ăn do Bếp nấu (mọi bàn). Chưa có định lượng nên chưa trừ kho.
@@ -136,6 +145,7 @@ const MADE = [
   ["nuoc_cam_l", "Nước cam (lớn)", 40000], ["nuoc_cam_n", "Nước cam (nhỏ)", 20000],
   ["chanh_l", "Nước chanh (lớn)", 30000], ["chanh_n", "Nước chanh (nhỏ)", 20000],
 ];
+const drinkGroup = (id) => (/^(cf_|bac_xiu)/.test(id) ? "Cà phê" : /^(cam_|nuoc_cam|chanh)/.test(id) ? "Nước trái cây" : "Trà");
 // Bia, nước đóng chai: waiter tự lấy, trừ kho ngay khi xác nhận.
 const BOTTLED = [
   ["tiger_nau", 25000], ["tiger_bac", 27000], ["heineken", 26000], ["coca", 17000],
@@ -148,13 +158,13 @@ const MENU = [
   ...GRILL_SETS.map((x) => ({ ...x, id: "set_" + x.id, outlet: "bbq", station: "kitchen", unit: "1 set" })),
   { id: "pot", name: "Nồi lẩu", outlet: "lau", station: "kitchen", kind: "pot", price: 0, unit: "1 nồi", recipe: [] },
   ...TOPPINGS.map(([ing, price, q]) => ({
-    id: "tp_" + ing, name: ingName(ing), outlet: "topping", station: "kitchen", needsPot: true, price, unit: unitOf(ing, q), recipe: [[ing, q]],
+    id: "tp_" + ing, name: ingName(ing), outlet: "topping", group: toppingGroup(ing), station: "kitchen", needsPot: true, price, unit: unitOf(ing, q), recipe: [[ing, q]],
   })),
   ...LUNCH.map(([n, desc]) => ({ id: "lunch_" + n, name: "Cơm Việt Set " + n, outlet: "lunch", station: "kitchen", price: 100000, unit: "1 khách", desc, recipe: [] })),
   ...DISHES.map(([id, name, price]) => ({ id: "dish_" + id, name, outlet: "dish", station: "kitchen", price, unit: "1 đĩa", recipe: [] })),
-  ...MADE.map(([id, name, price]) => ({ id: "dr_" + id, name, outlet: "drink", station: "kitchen", price, unit: "ly", recipe: [] })),
+  ...MADE.map(([id, name, price]) => ({ id: "dr_" + id, name, outlet: "drink", group: drinkGroup(id), station: "kitchen", price, unit: "ly", recipe: [] })),
   ...BOTTLED.map(([ing, price]) => ({
-    id: "dr_" + ing, name: ingName(ing), outlet: "drink", station: "none", price, unit: "chai", recipe: [[ing, 1]],
+    id: "dr_" + ing, name: ingName(ing), outlet: "drink", group: "Bia, nước đóng chai", station: "none", price, unit: "chai", recipe: [[ing, 1]],
   })),
 ];
 
